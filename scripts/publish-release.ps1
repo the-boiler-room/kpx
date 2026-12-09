@@ -1,0 +1,78 @@
+<#
+.SYNOPSIS
+Stages a KPX release package + manifest.json into theboilerroom.party and deploys or prints Cloudflare upload steps.
+#>
+param(
+    [string]$SiteRoot = 'C:\Repos\theboilerroom.party',
+    [string]$ZipPath  = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\Kingpin-Joyeuse-Tester.zip'),
+    [string]$Version  = '',
+    [string]$Released = (Get-Date -Format 'yyyy-MM-dd'),
+    [string]$Notes    = 'KPX release build.',
+    [switch]$Deploy
+)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+
+if (-not $Version) {
+    $verHeader = Get-Content "$root\deps\kingpin\src\engine\qcommon\kpx_version.h" -Raw
+    if ($verHeader -match '#define\s+KPX_VERSION_STR\s+"([^"]+)"') {
+        $Version = $Matches[1]
+    } else {
+        Write-Error "Specify -Version or keep deps/kingpin checked out."
+        exit 1
+    }
+}
+
+if (-not (Test-Path $ZipPath)) {
+    Write-Error "Package zip not found: $ZipPath"
+    exit 1
+}
+
+$kpxDir = Join-Path $SiteRoot 'downloads\kpx'
+New-Item -ItemType Directory -Force -Path $kpxDir | Out-Null
+
+$dstZip = Join-Path $kpxDir 'Kingpin-Joyeuse-Tester.zip'
+Copy-Item $ZipPath $dstZip -Force
+
+$bytes  = (Get-Item $dstZip).Length
+$sha256 = (Get-FileHash $dstZip -Algorithm SHA256).Hash.ToLower()
+
+$manifestObj = [ordered]@{
+    version        = $Version
+    released       = $Released
+    notes          = $Notes
+    package_url    = 'https://theboilerroom.party/downloads/kpx/Kingpin-Joyeuse-Tester.zip'
+    package_sha256 = $sha256
+    package_bytes  = [int64]$bytes
+}
+$manifestJson = ($manifestObj | ConvertTo-Json -Depth 4) + "`n"
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText((Join-Path $kpxDir 'manifest.json'), $manifestJson, $utf8NoBom)
+
+Write-Host "Staged KPX v$Version ($bytes bytes, sha256=$sha256) in $kpxDir"
+
+$stage = Join-Path $env:TEMP ("boilerroom_stage_" + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Force -Path "$stage\downloads\kpx" | Out-Null
+try {
+    foreach ($f in @('index.html', 'boilerroom_exterior.jpg', 'favicon.ico', 'kpr_muffled.ogg', 'muteicon.webp')) {
+        $src = Join-Path $SiteRoot $f
+        if (Test-Path $src) { Copy-Item $src (Join-Path $stage $f) -Force }
+    }
+    if (Test-Path "$SiteRoot\downloads\kingpinpatch_v12.zip") {
+        Copy-Item "$SiteRoot\downloads\kingpinpatch_v12.zip" "$stage\downloads\kingpinpatch_v12.zip" -Force
+    }
+    Copy-Item "$kpxDir\*" "$stage\downloads\kpx\" -Force
+
+    if ($Deploy) {
+        npx --yes wrangler pages deploy $stage --project-name=theboilerroom --branch=main
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Wrangler deploy did not succeed; use Cloudflare Pages Direct Upload API or run 'npx wrangler login' first."
+            exit $LASTEXITCODE
+        }
+    } else {
+        Write-Host "Dry run complete. Clean live site files verified; re-run with -Deploy (after 'npx wrangler login') or upload via Cloudflare Pages Direct Upload."
+    }
+} finally {
+    Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
+}

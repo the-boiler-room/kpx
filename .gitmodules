@@ -1,0 +1,12 @@
+[submodule "deps/kingpin"]
+	path = deps/kingpin
+	url = https://github.com/the-boiler-room/kingpin-recomp.git
+	branch = joyeuse-ragdoll
+[submodule "deps/kpded2"]
+	path = deps/kpded2
+	url = https://github.com/the-boiler-room/kpded2.git
+	branch = kpx
+[submodule "deps/monkey-mod"]
+	path = deps/monkey-mod
+	url = https://github.com/the-boiler-room/monkey-mod.git
+	branch = kpx
