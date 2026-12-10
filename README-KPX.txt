@@ -1,13 +1,14 @@
-Kingpin KPX Client (v0.4.9) - Quick Setup
-======================================
+Kingpin KPX Client (v0.4.10) - Quick Setup
+=======================================
 
 Nothing in here replaces any existing Kingpin or MH Patch files.
 Every filename is separate (`kingpin_kpx.exe`, `ref_kpx.dll`,
 `ragdoll.dll`, `gamex86_kpx.dll`, `kpx_launcher.exe`), so your normal
-Kingpin install stays untouched (`main\gamex86.dll` and custom mods are never
-modified).
+Kingpin install stays untouched (`main\gamex86.dll`, `main\config.cfg`, and
+custom mods are never modified; KPX imports `config.cfg` once on first run
+and saves its own settings in `main\kpx_config.cfg`).
 
-Ragdoll Plugin (`v0.4.9`)
+Ragdoll Plugin (`v0.4.10`)
 - `ragdoll.dll` is a modular client plugin loaded automatically from alongside
   `kingpin_kpx.exe` (`Modern+` / `KPX` presets, or remove/rename
   `ragdoll.dll` to run without ragdolls cleanly).
@@ -73,3 +74,14 @@ Fast Huge-Map Loading & Chunked World Renderer (`v0.4.6`)
 - `r_worldfast` (`1`) / `r_worldtexarray` (`1`): spatially chunked static world +
   static `func_wall` / `SURF_ALPHA` VBO/EBO + 2D texture-array `glMultiDrawElements`
   rendering (`0` reverts to legacy world rendering for A/B comparison).
+
+Troubleshooting
+- Extract ALL files from `KPX.zip` into one folder before running
+  `kpx_launcher.exe` (do not run it directly from inside the zip window,
+  or `kingpin_kpx.exe` and `ref_kpx.dll` won't be found).
+- Windows Defender SmartScreen ("Windows protected your PC"): click
+  **More info** -> **Run anyway**, or right-click `KPX.zip` -> **Properties**
+  -> check **Unblock** before extracting.
+- Windows Defender Controlled Folder Access ("Unauthorized changes blocked"):
+  extract KPX outside `Desktop`, `Documents`, and `Downloads` (for example
+  `C:\Games\KPX\` or directly in your `Kingpin` folder).

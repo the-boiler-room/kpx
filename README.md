@@ -1,17 +1,22 @@
-# KPX Umbrella Workspace
+# KPX — Kingpin: Life of Crime
 
-Private coordination repo for the Boiler Room KPX client, launcher, dedicated server, and MonkeyMod stack.
+Public release and coordination repository for the Boiler Room **KPX** client, launcher, dedicated server, and modular Ragdoll plugin stack for *Kingpin: Life of Crime*.
+
+## Downloads
+
+- Prebuilt Windows packages (`KPX.zip`) are published on [GitHub Releases](https://github.com/the-boiler-room/kpx/releases/latest) and mirrored at [theboilerroom.party](https://theboilerroom.party/).
+- See [README-KPX.txt](README-KPX.txt) for drop-in and standalone setup instructions.
 
 ## Repository Architecture
 
-All third-party upstreams live as private forks under `the-boiler-room` with `upstream` remotes locked to `no_push`:
+KPX coordinates the modular Ragdoll plugin alongside forked upstream components (`upstream` remotes are locked to `no_push`). Note that `deps/kingpin`, `deps/kpded2`, and `deps/monkey-mod` currently remain private while the engine fork is prepared on top of the public `kp-community/Kingpin` history:
 
-| Submodule | Private Fork | Upstream (`no_push`) | Tracking Branch |
-| --- | --- | --- | --- |
-| `deps/kingpin` | `the-boiler-room/kingpin-recomp` | `kp-community/Kingpin` | `kpx` |
-| `deps/ragdoll` | `the-boiler-room/Ragdoll` | — | `main` |
-| `deps/kpded2` | `the-boiler-room/kpded2` | `MonkeyHarris/kpded2` | `kpx` |
-| `deps/monkey-mod` | `the-boiler-room/monkey-mod` | `MonkeyHarris/monkey-mod` | `kpx` |
+| Submodule | Repository | Visibility | Upstream (`no_push`) | Tracking Branch |
+| --- | --- | --- | --- | --- |
+| `deps/ragdoll` | [`the-boiler-room/Ragdoll`](https://github.com/the-boiler-room/Ragdoll) | Public | — | `main` |
+| `deps/kingpin` | `the-boiler-room/kingpin-recomp` | Private | `kp-community/Kingpin` | `kpx` |
+| `deps/kpded2` | `the-boiler-room/kpded2` | Private | `MonkeyHarris/kpded2` | `kpx` |
+| `deps/monkey-mod` | `the-boiler-room/monkey-mod` | Private | `MonkeyHarris/monkey-mod` | `kpx` |
 
 Layering order:
 1. Upstream (`kp-community/Kingpin`, `MonkeyHarris/kpded2`, `MonkeyHarris/monkey-mod`)
