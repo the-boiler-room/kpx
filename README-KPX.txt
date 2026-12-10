@@ -1,4 +1,4 @@
-Kingpin KPX Client (v0.4.8) - Quick Setup
+Kingpin KPX Client (v0.4.9) - Quick Setup
 ======================================
 
 Nothing in here replaces any existing Kingpin or MH Patch files.
@@ -7,7 +7,7 @@ Every filename is separate (`kingpin_kpx.exe`, `ref_kpx.dll`,
 Kingpin install stays untouched (`main\gamex86.dll` and custom mods are never
 modified).
 
-Ragdoll Plugin (`v0.4.8`)
+Ragdoll Plugin (`v0.4.9`)
 - `ragdoll.dll` is a modular client plugin loaded automatically from alongside
   `kingpin_kpx.exe` (`Modern+` / `KPX` presets, or remove/rename
   `ragdoll.dll` to run without ragdolls cleanly).
