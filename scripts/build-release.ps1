@@ -4,6 +4,8 @@ Builds KPX client, renderer, launcher, and validation suite, runs offline tests,
 #>
 param(
     [string]$KingpinDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'deps\kingpin'),
+    [string]$RagdollDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'deps\ragdoll'),
+    [string]$SdkDir = '',
     [string]$OutDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist')
 )
 
@@ -13,6 +15,19 @@ if (-not (Test-Path "$KingpinDir\build-opt.cmd")) {
     Write-Error "build-opt.cmd not found in $KingpinDir"
     exit 1
 }
+if (-not (Test-Path "$RagdollDir\build.cmd")) {
+    Write-Error "build.cmd not found in $RagdollDir"
+    exit 1
+}
+
+if ([string]::IsNullOrWhiteSpace($SdkDir) -and -not (Test-Path "$KingpinDir\build-opt\game\sdk\game.def")) {
+    if ($env:KP_SDK_DIR -and (Test-Path "$env:KP_SDK_DIR\game.def")) {
+        $SdkDir = $env:KP_SDK_DIR
+    } elseif (Test-Path 'C:\Repos\kingpin_decomp-stevecarratt\build-opt\game\sdk\game.def') {
+        $SdkDir = 'C:\Repos\kingpin_decomp-stevecarratt\build-opt\game\sdk'
+    }
+}
+$sdkArg = if (-not [string]::IsNullOrWhiteSpace($SdkDir)) { " `"SDKDIR=$SdkDir`"" } else { '' }
 
 $verHeader = Get-Content "$KingpinDir\src\engine\qcommon\kpx_version.h" -Raw
 if ($verHeader -match '#define\s+KPX_VERSION_STR\s+"([^"]+)"') {
@@ -21,9 +36,12 @@ if ($verHeader -match '#define\s+KPX_VERSION_STR\s+"([^"]+)"') {
     Write-Error "Could not parse KPX_VERSION_STR from kpx_version.h"
     exit 1
 }
-Write-Host "Building KPX v$version from $KingpinDir..."
+Write-Host "Building KPX v$version from $KingpinDir and Ragdoll from $RagdollDir..."
 
-cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest ragdollmptest kpxvertest updatertest"
+cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg"
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+cmd /c "`"$RagdollDir\build.cmd`" all"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $tests = @(
@@ -40,15 +58,23 @@ $tests = @(
     "$KingpinDir\build-opt\feattest\feat_test.exe",
     "$KingpinDir\build-opt\qbsptest\qbsp_test.exe",
     "$KingpinDir\build-opt\kpxnettest\kpxnet_test.exe",
-    "$KingpinDir\build-opt\ragdollmptest\ragdoll_mp_test.exe",
-    "$KingpinDir\build-opt\kpxvertest\kpxver_test.exe"
+    "$KingpinDir\build-opt\kpxvertest\kpxver_test.exe",
+    "$RagdollDir\build-opt\ragdoll_plugin_test.exe",
+    "$RagdollDir\build-opt\ragdoll_mp_test.exe"
 )
 foreach ($t in $tests) {
     Write-Host "Running $(Split-Path -Leaf $t)..."
-    & $t
-    if ($LASTEXITCODE -ne 0) {
+    $cwd = if ($t.StartsWith($RagdollDir, [System.StringComparison]::OrdinalIgnoreCase)) { $RagdollDir } else { $KingpinDir }
+    Push-Location $cwd
+    try {
+        & $t
+        $rc = $LASTEXITCODE
+    } finally {
+        Pop-Location
+    }
+    if ($rc -ne 0) {
         Write-Error "Test failed: $t"
-        exit $LASTEXITCODE
+        exit $rc
     }
 }
 
@@ -124,6 +150,7 @@ New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
 
 Copy-Item "$KingpinDir\build-opt\engine\kingpin.exe"     "$stageDir\kingpin_joyeuse.exe" -Force
 Copy-Item "$KingpinDir\build-opt\ref_gl\ref_gl.dll"       "$stageDir\ref_joyeuse.dll" -Force
+Copy-Item "$RagdollDir\build-opt\ragdoll.dll"             "$stageDir\ragdoll.dll" -Force
 Copy-Item "$KingpinDir\build-opt\launcher\kp_launcher.exe" "$stageDir\joyeuse_launcher.exe" -Force
 
 $gamex86 = "$KingpinDir\build-opt\game-ragdoll\gamex86_joyeuse.dll"
@@ -132,9 +159,17 @@ if (Test-Path $gamex86) {
     Copy-Item $gamex86 "$stageDir\gamex86_joyeuse.dll" -Force
 }
 
-$readme = "$KingpinDir\build\dist\Kingpin-Joyeuse-Tester\README-JOYEUSE.txt"
+$readme = Join-Path (Split-Path -Parent $PSScriptRoot) 'README-JOYEUSE.txt'
+if (-not (Test-Path $readme)) { $readme = "$KingpinDir\build\dist\Kingpin-Joyeuse-Tester\README-JOYEUSE.txt" }
 if (Test-Path $readme) {
     Copy-Item $readme "$stageDir\README-JOYEUSE.txt" -Force
+}
+
+Write-Host "Verifying staged ragdoll.dll against ABI..."
+& "$RagdollDir\build-opt\ragdoll_plugin_test.exe" "$stageDir\ragdoll.dll"
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Staged ragdoll.dll verification failed"
+    exit $LASTEXITCODE
 }
 
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }

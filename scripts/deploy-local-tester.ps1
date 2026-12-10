@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Updates existing KPX tester files in a local Kingpin install from a tester zip without adding new files or touching stock/config files.
+Installs/updates KPX tester files in a local Kingpin install from a tester zip without touching stock binaries or config files.
 #>
 param(
     [string]$ZipPath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\Kingpin-Joyeuse-Tester.zip'),
@@ -20,6 +20,15 @@ if (-not (Test-Path -LiteralPath $TargetDir -PathType Container)) {
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
+$allowedFiles = @(
+    'kingpin_joyeuse.exe',
+    'ref_joyeuse.dll',
+    'ragdoll.dll',
+    'joyeuse_launcher.exe',
+    'gamex86_joyeuse.dll',
+    'README-JOYEUSE.txt'
+)
+
 $sha = [System.Security.Cryptography.SHA256]::Create()
 $updated = New-Object System.Collections.Generic.List[object]
 $skipped = New-Object System.Collections.Generic.List[string]
@@ -37,7 +46,7 @@ try {
         }
 
         $dst = Join-Path $TargetDir $rel
-        if (-not (Test-Path -LiteralPath $dst -PathType Leaf)) {
+        if (-not ($allowedFiles -icontains $rel)) {
             $skipped.Add($rel)
             continue
         }

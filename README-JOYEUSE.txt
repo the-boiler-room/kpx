@@ -1,0 +1,75 @@
+Kingpin Joyeuse Test Client (v0.4.7) - Quick Setup
+==================================================
+
+Nothing in here replaces any existing Kingpin or MH Patch files.
+Every filename is separate (`kingpin_joyeuse.exe`, `ref_joyeuse.dll`,
+`ragdoll.dll`, `gamex86_joyeuse.dll`, `joyeuse_launcher.exe`), so your normal
+Kingpin install stays untouched (`main\gamex86.dll` and custom mods are never
+modified).
+
+Ragdoll Plugin (`v0.4.7`)
+- `ragdoll.dll` is a modular client plugin loaded automatically from alongside
+  `kingpin_joyeuse.exe` (`Modern+` / `KPX` presets, or remove/rename
+  `ragdoll.dll` to run without ragdolls cleanly).
+
+Option 1 - Drop right into your Kingpin folder (simplest)
+1. Unzip all files from this zip straight into your existing Kingpin folder
+   (the folder that has your `main` subfolder). No files will be overwritten.
+2. Double-click `joyeuse_launcher.exe` (or `kingpin_joyeuse.exe` directly).
+3. In the game console (press `~`), connect to the server:
+      connect SERVER_IP:31510
+
+Option 2 - Keep in its own separate folder
+1. Unzip these files into a brand-new empty folder (for example
+   `C:\Games\Kingpin-Joyeuse\`).
+2. Double-click `joyeuse_launcher.exe`.
+3. Click `Browse...` next to "Kingpin Folder" and pick your existing Kingpin
+   folder (the folder that contains `main`). It remembers this folder.
+4. Click `LAUNCH GAME`, then join `SERVER_IP:31510`.
+
+Single-Player, KPX Preset & Custom Mods
+- `gamex86_joyeuse.dll` sits alongside `kingpin_joyeuse.exe` and exports both
+  standard v3 (`GetGameAPI`) and KPX v4 (`GetGameAPIEx`), so Vanilla, Modern,
+  Modern+, and KPX presets all work out of the box on Base Mod `main` with full
+  ragdolls, extended limits (16,384 edicts / 32-bit coordinates), and retail 1.21
+  savegame compatibility without replacing `main\gamex86.dll`.
+- Non-KPX multiplayer/dedicated modes and custom `+set game <mod>` folders
+  continue to load their own `gamex86.dll` automatically.
+
+What happens when you join
+- Any extra mods on the server download automatically into their own mod
+  folders inside your Kingpin folder. Your `main` folder and existing mods
+  stay clean.
+- When you want normal MH Patch Kingpin back, just run your usual `kingpin.exe`
+  shortcut like always.
+
+1-Click Launcher Updates (v0.3.0+)
+- `joyeuse_launcher.exe` checks automatically for updates on startup (and via
+  the update banner / Check button). Click Update Now to download the latest
+  package, verify its SHA-256 checksum, update all files, and relaunch.
+
+For Server Admins (`kpx_minversion`)
+- Set `sets kpx_minversion "0.4.2"` (and optional `sets kpx_minversion_msg "..."`)
+  in your server config if a server requires a newer KPX build. Older KPX
+  clients get a clear update message; non-KPX clients ignore the variable.
+  (Non-version strings and versions above the latest published KPX release are
+  ignored automatically.)
+
+Ragdoll & Community Patch Enhancements (`v0.4.0+`)
+- `cl_ragdoll_bullet_impactscale` / `cl_ragdoll_blast_impactscale` (default `"1"`):
+  independently scale bullet weapon kicks vs explosion blast throws.
+- `cl_ragdoll_blast_z_to_xy` (default `"0.55"`, range `0.0` to `1.0`): redirects
+  a fraction of upward (`Z`) explosion velocity into lateral (`XY`) throw distance.
+- `cl_demowait` (`1` = pause at demo end; `timedemo 1` exits cleanly),
+  `cl_demo_look_angles` (`1`), and `MouseWheel` demo speed/seek controls.
+- `screenshot nomsg` / `nohud` / `nogun` clean capture modes.
+- `gl_dynamic` 3-way (`0` none / `1` partial / `2` full), `gl_generatemipmap` (`1`),
+  `s_reverb` (`2` damped room reverb), `cpusleep` (`1`), `win_priority` (`1`),
+  `win_f12quit` (`2`), `con_history` (`1`), `crosshairalpha`, `graphalpha`, `cl_gunalpha`.
+
+Fast Huge-Map Loading & Chunked World Renderer (`v0.4.6`)
+- Incremental 64 KiB `VirtualAlloc` hunk commits eliminate multi-minute load stalls on
+  large QBSP maps (`ct_arcade`).
+- `r_worldfast` (`1`) / `r_worldtexarray` (`1`): spatially chunked static world +
+  static `func_wall` / `SURF_ALPHA` VBO/EBO + 2D texture-array `glMultiDrawElements`
+  rendering (`0` reverts to legacy world rendering for A/B comparison).
