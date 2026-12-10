@@ -23,17 +23,25 @@ if ($verHeader -match '#define\s+KPX_VERSION_STR\s+"([^"]+)"') {
 }
 Write-Host "Building KPX v$version from $KingpinDir..."
 
-cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher ragdollmptest feattest retailsavetest timescaletest logtest kpxvertest updatertest"
+cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest ragdollmptest kpxvertest updatertest"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $tests = @(
-    "$KingpinDir\build-opt\validate\ragdoll_mp_test.exe",
-    "$KingpinDir\build-opt\validate\feat_test.exe",
-    "$KingpinDir\build-opt\validate\retailsave_test.exe",
-    "$KingpinDir\build-opt\validate\timescale_test.exe",
-    "$KingpinDir\build-opt\validate\kplog_test.exe",
-    "$KingpinDir\build-opt\validate\kpxver_test.exe",
-    "$KingpinDir\build-opt\validate\updater_test.exe"
+    "$KingpinDir\build-opt\timescaletest\timescale_test.exe",
+    "$KingpinDir\build-opt\animtest\anim_test.exe",
+    "$KingpinDir\build-opt\logtest\kplog_test.exe",
+    "$KingpinDir\build-opt\crashtest\crash_test.exe",
+    "$KingpinDir\build-opt\sndsettest\sndset_test.exe",
+    "$KingpinDir\build-opt\casingtest\casing_test.exe",
+    "$KingpinDir\build-opt\srvlisttest\srvlist_test.exe",
+    "$KingpinDir\build-opt\dlschedtest\dlsched_test.exe",
+    "$KingpinDir\build-opt\xdltest\xdl_test.exe",
+    "$KingpinDir\build-opt\retailsavetest\retailsave_test.exe",
+    "$KingpinDir\build-opt\feattest\feat_test.exe",
+    "$KingpinDir\build-opt\qbsptest\qbsp_test.exe",
+    "$KingpinDir\build-opt\kpxnettest\kpxnet_test.exe",
+    "$KingpinDir\build-opt\ragdollmptest\ragdoll_mp_test.exe",
+    "$KingpinDir\build-opt\kpxvertest\kpxver_test.exe"
 )
 foreach ($t in $tests) {
     Write-Host "Running $(Split-Path -Leaf $t)..."
@@ -44,8 +52,74 @@ foreach ($t in $tests) {
     }
 }
 
+Write-Host "Running updater_test.exe against mock HTTP manifest..."
+$updaterExe = "$KingpinDir\build-opt\updatertest\updater_test.exe"
+$vParts = $version.Split('.')
+$nextVer = "{0}.{1}.{2}" -f $vParts[0], $vParts[1], ([int]$vParts[2] + 1)
+$mockPy = @"
+import http.server, io, json, hashlib, subprocess, sys, threading, zipfile
+
+buf = io.BytesIO()
+with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
+    zf.writestr('kingpin_joyeuse.exe', b'NEW_GAME_032')
+    zf.writestr('ref_joyeuse.dll', b'NEW_REF_032')
+    zf.writestr('joyeuse_launcher.exe', b'NEW_LAUNCHER_032')
+zbytes = buf.getvalue()
+zsha = hashlib.sha256(zbytes).hexdigest()
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == '/Kingpin-Joyeuse-Tester.zip':
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/zip')
+            self.send_header('Content-Length', str(len(zbytes)))
+            self.end_headers()
+            self.wfile.write(zbytes)
+        elif self.path == '/manifest.json':
+            port = self.server.server_address[1]
+            body = json.dumps({
+                'version': sys.argv[2],
+                'released': '2026-12-10',
+                'notes': 'Mock test release',
+                'package_url': f'http://127.0.0.1:{port}/Kingpin-Joyeuse-Tester.zip',
+                'package_sha256': zsha,
+                'package_bytes': len(zbytes),
+            }).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        else:
+            self.send_response(404)
+            self.end_headers()
+    def log_message(self, *args):
+        pass
+
+httpd = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+httpd.timeout = 0.05
+port = httpd.server_address[1]
+stop_ev = threading.Event()
+def serve_loop():
+    while not stop_ev.is_set():
+        httpd.handle_request()
+t = threading.Thread(target=serve_loop)
+t.start()
+rc = subprocess.call([sys.argv[1], f'http://127.0.0.1:{port}/manifest.json'])
+stop_ev.set()
+t.join(timeout=5)
+httpd.server_close()
+sys.exit(rc)
+"@
+$mockPy | python - $updaterExe $nextVer
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Test failed: $updaterExe"
+    exit $LASTEXITCODE
+}
+
 $stageDir = Join-Path $OutDir 'Kingpin-Joyeuse-Tester'
 $zipPath  = Join-Path $OutDir 'Kingpin-Joyeuse-Tester.zip'
+if (Test-Path $stageDir) { Remove-Item $stageDir -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
 
 Copy-Item "$KingpinDir\build-opt\engine\kingpin.exe"     "$stageDir\kingpin_joyeuse.exe" -Force
