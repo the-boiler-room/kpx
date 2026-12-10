@@ -3,7 +3,7 @@
 Installs/updates KPX tester files in a local Kingpin install from a tester zip without touching stock binaries or config files.
 #>
 param(
-    [string]$ZipPath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\Kingpin-Joyeuse-Tester.zip'),
+    [string]$ZipPath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\KPX.zip'),
     [string]$TargetDir = 'C:\Games\kingpin2'
 )
 
@@ -21,12 +21,12 @@ if (-not (Test-Path -LiteralPath $TargetDir -PathType Container)) {
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $allowedFiles = @(
-    'kingpin_joyeuse.exe',
-    'ref_joyeuse.dll',
+    'kingpin_kpx.exe',
+    'ref_kpx.dll',
     'ragdoll.dll',
-    'joyeuse_launcher.exe',
-    'gamex86_joyeuse.dll',
-    'README-JOYEUSE.txt'
+    'kpx_launcher.exe',
+    'gamex86_kpx.dll',
+    'README-KPX.txt'
 )
 
 $sha = [System.Security.Cryptography.SHA256]::Create()
@@ -66,7 +66,7 @@ try {
         try {
             [System.IO.File]::WriteAllBytes($dst, $bytes)
         } catch {
-            if ($entry.Name -ieq 'joyeuse_launcher.exe') {
+            if ($entry.Name -ieq 'kpx_launcher.exe') {
                 $oldPath = "$dst.old"
                 if (Test-Path -LiteralPath $oldPath -PathType Leaf) {
                     Remove-Item -LiteralPath $oldPath -Force

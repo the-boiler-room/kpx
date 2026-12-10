@@ -1,34 +1,34 @@
-Kingpin Joyeuse Test Client (v0.4.7) - Quick Setup
-==================================================
+Kingpin KPX Client (v0.4.8) - Quick Setup
+======================================
 
 Nothing in here replaces any existing Kingpin or MH Patch files.
-Every filename is separate (`kingpin_joyeuse.exe`, `ref_joyeuse.dll`,
-`ragdoll.dll`, `gamex86_joyeuse.dll`, `joyeuse_launcher.exe`), so your normal
+Every filename is separate (`kingpin_kpx.exe`, `ref_kpx.dll`,
+`ragdoll.dll`, `gamex86_kpx.dll`, `kpx_launcher.exe`), so your normal
 Kingpin install stays untouched (`main\gamex86.dll` and custom mods are never
 modified).
 
-Ragdoll Plugin (`v0.4.7`)
+Ragdoll Plugin (`v0.4.8`)
 - `ragdoll.dll` is a modular client plugin loaded automatically from alongside
-  `kingpin_joyeuse.exe` (`Modern+` / `KPX` presets, or remove/rename
+  `kingpin_kpx.exe` (`Modern+` / `KPX` presets, or remove/rename
   `ragdoll.dll` to run without ragdolls cleanly).
 
 Option 1 - Drop right into your Kingpin folder (simplest)
-1. Unzip all files from this zip straight into your existing Kingpin folder
+1. Unzip all files from `KPX.zip` straight into your existing Kingpin folder
    (the folder that has your `main` subfolder). No files will be overwritten.
-2. Double-click `joyeuse_launcher.exe` (or `kingpin_joyeuse.exe` directly).
+2. Double-click `kpx_launcher.exe` (or `kingpin_kpx.exe` directly).
 3. In the game console (press `~`), connect to the server:
       connect SERVER_IP:31510
 
 Option 2 - Keep in its own separate folder
-1. Unzip these files into a brand-new empty folder (for example
-   `C:\Games\Kingpin-Joyeuse\`).
-2. Double-click `joyeuse_launcher.exe`.
+1. Unzip `KPX.zip` into a brand-new empty folder (for example
+   `C:\Games\KPX\`).
+2. Double-click `kpx_launcher.exe`.
 3. Click `Browse...` next to "Kingpin Folder" and pick your existing Kingpin
    folder (the folder that contains `main`). It remembers this folder.
 4. Click `LAUNCH GAME`, then join `SERVER_IP:31510`.
 
 Single-Player, KPX Preset & Custom Mods
-- `gamex86_joyeuse.dll` sits alongside `kingpin_joyeuse.exe` and exports both
+- `gamex86_kpx.dll` sits alongside `kingpin_kpx.exe` and exports both
   standard v3 (`GetGameAPI`) and KPX v4 (`GetGameAPIEx`), so Vanilla, Modern,
   Modern+, and KPX presets all work out of the box on Base Mod `main` with full
   ragdolls, extended limits (16,384 edicts / 32-bit coordinates), and retail 1.21
@@ -44,7 +44,7 @@ What happens when you join
   shortcut like always.
 
 1-Click Launcher Updates (v0.3.0+)
-- `joyeuse_launcher.exe` checks automatically for updates on startup (and via
+- `kpx_launcher.exe` checks automatically for updates on startup (and via
   the update banner / Check button). Click Update Now to download the latest
   package, verify its SHA-256 checksum, update all files, and relaunch.
 

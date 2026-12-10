@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Builds KPX client, renderer, launcher, and validation suite, runs offline tests, and packages Kingpin-Joyeuse-Tester.zip.
+Builds KPX client, renderer, launcher, and validation suite, runs offline tests, and packages KPX.zip.
 #>
 param(
     [string]$KingpinDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'deps\kingpin'),
@@ -87,15 +87,15 @@ import http.server, io, json, hashlib, subprocess, sys, threading, zipfile
 
 buf = io.BytesIO()
 with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
-    zf.writestr('kingpin_joyeuse.exe', b'NEW_GAME_032')
-    zf.writestr('ref_joyeuse.dll', b'NEW_REF_032')
-    zf.writestr('joyeuse_launcher.exe', b'NEW_LAUNCHER_032')
+    zf.writestr('kingpin_kpx.exe', b'NEW_GAME_032')
+    zf.writestr('ref_kpx.dll', b'NEW_REF_032')
+    zf.writestr('kpx_launcher.exe', b'NEW_LAUNCHER_032')
 zbytes = buf.getvalue()
 zsha = hashlib.sha256(zbytes).hexdigest()
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == '/Kingpin-Joyeuse-Tester.zip':
+        if self.path == '/KPX.zip':
             self.send_response(200)
             self.send_header('Content-Type', 'application/zip')
             self.send_header('Content-Length', str(len(zbytes)))
@@ -107,7 +107,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 'version': sys.argv[2],
                 'released': '2026-12-10',
                 'notes': 'Mock test release',
-                'package_url': f'http://127.0.0.1:{port}/Kingpin-Joyeuse-Tester.zip',
+                'package_url': f'http://127.0.0.1:{port}/KPX.zip',
                 'package_sha256': zsha,
                 'package_bytes': len(zbytes),
             }).encode('utf-8')
@@ -143,26 +143,24 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-$stageDir = Join-Path $OutDir 'Kingpin-Joyeuse-Tester'
-$zipPath  = Join-Path $OutDir 'Kingpin-Joyeuse-Tester.zip'
+$stageDir = Join-Path $OutDir 'KPX'
+$zipPath  = Join-Path $OutDir 'KPX.zip'
 if (Test-Path $stageDir) { Remove-Item $stageDir -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
 
-Copy-Item "$KingpinDir\build-opt\engine\kingpin.exe"     "$stageDir\kingpin_joyeuse.exe" -Force
-Copy-Item "$KingpinDir\build-opt\ref_gl\ref_gl.dll"       "$stageDir\ref_joyeuse.dll" -Force
+Copy-Item "$KingpinDir\build-opt\engine\kingpin.exe"     "$stageDir\kingpin_kpx.exe" -Force
+Copy-Item "$KingpinDir\build-opt\ref_gl\ref_gl.dll"       "$stageDir\ref_kpx.dll" -Force
 Copy-Item "$RagdollDir\build-opt\ragdoll.dll"             "$stageDir\ragdoll.dll" -Force
-Copy-Item "$KingpinDir\build-opt\launcher\kp_launcher.exe" "$stageDir\joyeuse_launcher.exe" -Force
+Copy-Item "$KingpinDir\build-opt\launcher\kp_launcher.exe" "$stageDir\kpx_launcher.exe" -Force
 
-$gamex86 = "$KingpinDir\build-opt\game-ragdoll\gamex86_joyeuse.dll"
-if (-not (Test-Path $gamex86)) { $gamex86 = "$KingpinDir\build\dist\Kingpin-Joyeuse-Tester\gamex86_joyeuse.dll" }
+$gamex86 = "$KingpinDir\build-opt\game-ragdoll\gamex86_kpx.dll"
 if (Test-Path $gamex86) {
-    Copy-Item $gamex86 "$stageDir\gamex86_joyeuse.dll" -Force
+    Copy-Item $gamex86 "$stageDir\gamex86_kpx.dll" -Force
 }
 
-$readme = Join-Path (Split-Path -Parent $PSScriptRoot) 'README-JOYEUSE.txt'
-if (-not (Test-Path $readme)) { $readme = "$KingpinDir\build\dist\Kingpin-Joyeuse-Tester\README-JOYEUSE.txt" }
+$readme = Join-Path (Split-Path -Parent $PSScriptRoot) 'README-KPX.txt'
 if (Test-Path $readme) {
-    Copy-Item $readme "$stageDir\README-JOYEUSE.txt" -Force
+    Copy-Item $readme "$stageDir\README-KPX.txt" -Force
 }
 
 Write-Host "Verifying staged ragdoll.dll against ABI..."

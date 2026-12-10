@@ -21,10 +21,10 @@ Layering order:
 ## Scripts
 
 - `scripts/sync-upstreams.ps1`: Ensures `upstream` remotes (`push = no_push`) across all 3 submodules, fetches upstream commits/tags, and prints ahead/behind counts.
-- `scripts/build-release.ps1`: Builds `ref_gl`, `engine`, `launcher`, `game_ragdoll`, and all validation tests from `deps/kingpin` plus `ragdoll.dll` and ragdoll tests from `deps/ragdoll`, executes the full offline test suite, packages `Kingpin-Joyeuse-Tester.zip`, and prints byte length + SHA-256.
+- `scripts/build-release.ps1`: Builds `ref_gl`, `engine`, `launcher`, `game_ragdoll`, and all validation tests from `deps/kingpin` plus `ragdoll.dll` and ragdoll tests from `deps/ragdoll`, executes the full offline test suite, packages `KPX.zip`, and prints byte length + SHA-256.
 - `scripts/publish-release.ps1`: Copies the release zip into `theboilerroom.party\downloads\kpx\`, writes `manifest.json`, and deploys cleanly to Cloudflare Pages (`theboilerroom`) or outputs Direct Upload instructions if Wrangler is not signed in.
 
 ## Versioning, Updater & Server Check
 
-- `joyeuse_launcher.exe` checks `https://theboilerroom.party/downloads/kpx/manifest.json` on startup, supports 1-click SHA-256 verified updates, and passes `+set kpx_latest_version` to `kingpin_joyeuse.exe`.
+- `kpx_launcher.exe` checks `https://theboilerroom.party/downloads/kpx/manifest.json` on startup, supports 1-click SHA-256 verified updates, and passes `+set kpx_latest_version` to `kingpin_kpx.exe`.
 - Servers can optionally set `sets kpx_minversion "<semver>"` (and optional `sets kpx_minversion_msg "<note>"`). Non-semver strings and versions above `kpx_latest_version` are ignored automatically.

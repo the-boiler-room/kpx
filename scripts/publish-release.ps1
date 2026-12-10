@@ -4,7 +4,7 @@ Stages a KPX release package + manifest.json into theboilerroom.party and deploy
 #>
 param(
     [string]$SiteRoot = 'C:\Repos\theboilerroom.party',
-    [string]$ZipPath  = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\Kingpin-Joyeuse-Tester.zip'),
+    [string]$ZipPath  = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\KPX.zip'),
     [string]$Version  = '',
     [string]$Released = (Get-Date -Format 'yyyy-MM-dd'),
     [string]$Notes    = 'KPX release build.',
@@ -34,7 +34,10 @@ if (-not (Test-Path $ZipPath)) {
 $kpxDir = Join-Path $SiteRoot 'downloads\kpx'
 New-Item -ItemType Directory -Force -Path $kpxDir | Out-Null
 
-$dstZip = Join-Path $kpxDir 'Kingpin-Joyeuse-Tester.zip'
+$legacyZip = Join-Path $kpxDir 'Kingpin-Joyeuse-Tester.zip'
+if (Test-Path $legacyZip) { Remove-Item $legacyZip -Force }
+
+$dstZip = Join-Path $kpxDir 'KPX.zip'
 Copy-Item $ZipPath $dstZip -Force
 
 $bytes  = (Get-Item $dstZip).Length
@@ -44,7 +47,7 @@ $manifestObj = [ordered]@{
     version        = $Version
     released       = $Released
     notes          = $Notes
-    package_url    = 'https://theboilerroom.party/downloads/kpx/Kingpin-Joyeuse-Tester.zip'
+    package_url    = 'https://theboilerroom.party/downloads/kpx/KPX.zip'
     package_sha256 = $sha256
     package_bytes  = [int64]$bytes
 }

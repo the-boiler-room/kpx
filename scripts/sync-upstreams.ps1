@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
 $submodules = @(
-    @{ Path = (Join-Path $root 'deps\kingpin');    Upstream = 'https://github.com/kp-community/Kingpin.git';  UpstreamBranch = 'main';   LocalBranch = 'joyeuse-ragdoll' },
+    @{ Path = (Join-Path $root 'deps\kingpin');    Upstream = 'https://github.com/kp-community/Kingpin.git';  UpstreamBranch = 'main';   LocalBranch = 'kpx' },
     @{ Path = (Join-Path $root 'deps\kpded2');     Upstream = 'https://github.com/MonkeyHarris/kpded2.git';   UpstreamBranch = 'master'; LocalBranch = 'kpx' },
     @{ Path = (Join-Path $root 'deps\monkey-mod'); Upstream = 'https://github.com/MonkeyHarris/monkey-mod.git'; UpstreamBranch = 'master'; LocalBranch = 'kpx' }
 )
