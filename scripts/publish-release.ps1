@@ -8,6 +8,8 @@ param(
     [string]$Version  = '',
     [string]$Released = (Get-Date -Format 'yyyy-MM-dd'),
     [string]$Notes    = 'KPX release build.',
+    [string]$LocalDeployDir = 'C:\Games\kingpin2',
+    [switch]$SkipLocalDeploy,
     [switch]$Deploy
 )
 
@@ -51,6 +53,13 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText((Join-Path $kpxDir 'manifest.json'), $manifestJson, $utf8NoBom)
 
 Write-Host "Staged KPX v$Version ($bytes bytes, sha256=$sha256) in $kpxDir"
+
+if (-not $SkipLocalDeploy -and $LocalDeployDir -and (Test-Path -LiteralPath $LocalDeployDir -PathType Container)) {
+    & (Join-Path $PSScriptRoot 'deploy-local-tester.ps1') -ZipPath $ZipPath -TargetDir $LocalDeployDir
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
+}
 
 $stage = Join-Path $env:TEMP ("boilerroom_stage_" + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force -Path "$stage\downloads\kpx" | Out-Null

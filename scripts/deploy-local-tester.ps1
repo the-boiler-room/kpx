@@ -1,0 +1,94 @@
+<#
+.SYNOPSIS
+Updates existing KPX tester files in a local Kingpin install from a tester zip without adding new files or touching stock/config files.
+#>
+param(
+    [string]$ZipPath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\Kingpin-Joyeuse-Tester.zip'),
+    [string]$TargetDir = 'C:\Games\kingpin2'
+)
+
+$ErrorActionPreference = 'Stop'
+
+if (-not (Test-Path -LiteralPath $ZipPath -PathType Leaf)) {
+    Write-Error "Tester zip not found: $ZipPath"
+    exit 1
+}
+if (-not (Test-Path -LiteralPath $TargetDir -PathType Container)) {
+    Write-Error "Target directory not found: $TargetDir"
+    exit 1
+}
+
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+$sha = [System.Security.Cryptography.SHA256]::Create()
+$updated = New-Object System.Collections.Generic.List[object]
+$skipped = New-Object System.Collections.Generic.List[string]
+
+$zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $ZipPath).Path)
+try {
+    foreach ($entry in $zip.Entries) {
+        if ($entry.FullName.EndsWith('/') -or $entry.FullName.EndsWith('\') -or [string]::IsNullOrEmpty($entry.Name)) {
+            continue
+        }
+
+        $rel = ($entry.FullName -replace '/', '\').TrimStart('\')
+        if ([System.IO.Path]::IsPathRooted($rel) -or (($rel -split '\\') -contains '..')) {
+            throw "Unsafe zip entry path: $($entry.FullName)"
+        }
+
+        $dst = Join-Path $TargetDir $rel
+        if (-not (Test-Path -LiteralPath $dst -PathType Leaf)) {
+            $skipped.Add($rel)
+            continue
+        }
+
+        $ms = New-Object System.IO.MemoryStream
+        $stream = $entry.Open()
+        try {
+            $stream.CopyTo($ms)
+        } finally {
+            $stream.Dispose()
+        }
+        $bytes = $ms.ToArray()
+        $ms.Dispose()
+
+        $expectedHash = ([System.BitConverter]::ToString($sha.ComputeHash($bytes))).Replace('-', '').ToLowerInvariant()
+
+        try {
+            [System.IO.File]::WriteAllBytes($dst, $bytes)
+        } catch {
+            if ($entry.Name -ieq 'joyeuse_launcher.exe') {
+                $oldPath = "$dst.old"
+                if (Test-Path -LiteralPath $oldPath -PathType Leaf) {
+                    Remove-Item -LiteralPath $oldPath -Force
+                }
+                Move-Item -LiteralPath $dst -Destination $oldPath -Force
+                [System.IO.File]::WriteAllBytes($dst, $bytes)
+            } else {
+                throw "Failed updating '$dst' (close running game/processes and retry): $($_.Exception.Message)"
+            }
+        }
+
+        $actualHash = (Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($actualHash -ne $expectedHash) {
+            throw "SHA-256 verification failed for '$dst': expected $expectedHash, got $actualHash"
+        }
+
+        $updated.Add([pscustomobject]@{
+            File   = $rel
+            Bytes  = $bytes.Length
+            Sha256 = $actualHash
+        })
+    }
+} finally {
+    $zip.Dispose()
+    $sha.Dispose()
+}
+
+Write-Host "Updated $($updated.Count) existing tester file(s) in $TargetDir from ${ZipPath}:"
+foreach ($item in $updated) {
+    Write-Host ("  {0,-22} {1,9} bytes  sha256={2}" -f $item.File, $item.Bytes, $item.Sha256)
+}
+if ($skipped.Count -gt 0) {
+    Write-Host ("Skipped {0} zip entry(s) not previously present: {1}" -f $skipped.Count, ($skipped -join ', '))
+}
