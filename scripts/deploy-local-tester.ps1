@@ -63,16 +63,24 @@ try {
 
         $expectedHash = ([System.BitConverter]::ToString($sha.ComputeHash($bytes))).Replace('-', '').ToLowerInvariant()
 
+        if ($entry.Name -ieq 'kpx_launcher.exe') {
+            $runningLauncher = Get-Process -Name 'kpx_launcher' -ErrorAction SilentlyContinue | Where-Object {
+                $_.Path -and ($_.Path -ieq $dst)
+            }
+            if ($runningLauncher) {
+                Write-Warning "Skipping '$rel' while kpx_launcher.exe is running from $TargetDir (close it or let its built-in updater self-update cleanly)."
+                $skipped.Add("$rel (running)")
+                continue
+            }
+        }
+
         try {
             [System.IO.File]::WriteAllBytes($dst, $bytes)
         } catch {
             if ($entry.Name -ieq 'kpx_launcher.exe') {
-                $oldPath = "$dst.old"
-                if (Test-Path -LiteralPath $oldPath -PathType Leaf) {
-                    Remove-Item -LiteralPath $oldPath -Force
-                }
-                Move-Item -LiteralPath $dst -Destination $oldPath -Force
-                [System.IO.File]::WriteAllBytes($dst, $bytes)
+                Write-Warning "Skipping '$rel' because it is locked by a running launcher process."
+                $skipped.Add("$rel (locked)")
+                continue
             } else {
                 throw "Failed updating '$dst' (close running game/processes and retry): $($_.Exception.Message)"
             }
