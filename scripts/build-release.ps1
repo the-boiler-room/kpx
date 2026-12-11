@@ -103,6 +103,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(zbytes)
         elif self.path == '/manifest.json':
             port = self.server.server_address[1]
+            etag = f'"mock-{sys.argv[2]}"'
+            if self.headers.get('If-None-Match') == etag:
+                self.send_response(304)
+                self.send_header('ETag', etag)
+                self.end_headers()
+                return
             body = json.dumps({
                 'version': sys.argv[2],
                 'released': '2026-12-10',
@@ -112,6 +118,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 'package_bytes': len(zbytes),
             }).encode('utf-8')
             self.send_response(200)
+            self.send_header('ETag', etag)
             self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', str(len(body)))
             self.end_headers()
