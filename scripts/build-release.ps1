@@ -38,7 +38,7 @@ if ($verHeader -match '#define\s+KPX_VERSION_STR\s+"([^"]+)"') {
 }
 Write-Host "Building KPX v$version from $KingpinDir and Ragdoll from $RagdollDir..."
 
-cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg"
+cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest hudvotetest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 cmd /c "`"$RagdollDir\build.cmd`" all"
@@ -59,6 +59,7 @@ $tests = @(
     "$KingpinDir\build-opt\qbsptest\qbsp_test.exe",
     "$KingpinDir\build-opt\kpxnettest\kpxnet_test.exe",
     "$KingpinDir\build-opt\kpxvertest\kpxver_test.exe",
+    "$KingpinDir\build-opt\hudvotetest\hudvote_test.exe",
     "$RagdollDir\build-opt\ragdoll_plugin_test.exe",
     "$RagdollDir\build-opt\ragdoll_mp_test.exe"
 )

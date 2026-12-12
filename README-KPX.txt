@@ -1,4 +1,4 @@
-Kingpin KPX Client (v0.4.20) - Quick Setup
+Kingpin KPX Client (v0.4.21) - Quick Setup
 =======================================
 
 Nothing in here replaces any existing Kingpin or MH Patch files.
@@ -8,10 +8,12 @@ Kingpin install stays untouched (`main\gamex86.dll`, `main\config.cfg`, and
 custom mods are never modified; KPX imports `config.cfg` once on first run
 and saves its own settings in `main\kpx_config.cfg`).
 
-Ragdoll Plugin (`v0.4.20`)
+Ragdoll Plugin (`v0.4.21`)
 - `ragdoll.dll` is a modular client plugin loaded automatically from alongside
   `kingpin_kpx.exe` (`Full KPX` preset, or enable individually in the launcher;
   remove/rename `ragdoll.dll` to run without ragdolls cleanly).
+- Ragdolls collide with solid inline BSP brush movers (`func_wall`, `func_train`
+  elevators, `func_plat`, `func_door`, `func_rotating`, `func_explosive`).
 
 Option 1 - Drop right into your Kingpin folder (simplest)
 1. Unzip all files from `KPX.zip` straight into your existing Kingpin folder
@@ -71,12 +73,28 @@ Ragdoll & Community Patch Enhancements (`v0.4.0+`)
   `s_reverb` (`2` damped room reverb), `cpusleep` (`1`), `win_priority` (`1`),
   `win_f12quit` (`2`), `con_history` (`1`), `crosshairalpha`, `graphalpha`, `cl_gunalpha`.
 
-Fast Huge-Map Loading & Chunked World Renderer (`v0.4.6`)
+Fast Huge-Map Loading & Chunked World Renderer (`v0.4.6+`)
 - Incremental 64 KiB `VirtualAlloc` hunk commits eliminate multi-minute load stalls on
   large QBSP maps (`ct_arcade`).
 - `r_worldfast` (`1`) / `r_worldtexarray` (`1`): spatially chunked static world +
   static `func_wall` / `SURF_ALPHA` VBO/EBO + 2D texture-array `glMultiDrawElements`
   rendering (`0` reverts to legacy world rendering for A/B comparison).
+
+Visual, HUD, Voting & Gameplay Enhancements (`v0.4.21`)
+- Smooth projected spotlight flashlight with real-time dynamic shadows, alpha/trans
+  and brush-model illumination, and wide 76-degree incandescent beam (`cl_flashlight_smooth`,
+  `r_flashlight_projected`, `r_flashlight_shadows`, `r_flashlight_fov`).
+- Directional hurt indicator (`cl_hurt_indicator`), pinned personal kill/death pills
+  (`cl_kill_highlight`), matching multiplayer first-person hands (`cl_mp_hands`),
+  3rd-person upper-body reload animations (`cl_reload_anim`), and reload/ready cancel
+  (`g_weapon_cancel`).
+- On-demand F4 voting menu + slide-in F1/F2/F3 vote HUD + legacy console voting
+  (`votemap`, `voteserver`, `yes`/`no`), including vote-to-move-server across public servers.
+- Modern multiplayer map entity parity (`dm_lightramp`, `dm_cast_bum`, `dm_jumppad_lock`
+  for `trigger_push` spawnflag 2, `dm_props`, `dm_modern_entities`, plus `dm_cast` in Full KPX).
+- One-time launcher profile migration (`schema=2`) upgrades older saved profiles cleanly
+  to `Full KPX` while preserving game folder, mod stacks, and extra args; retail 1999
+  savegame compatibility on standard maps via reverse pointer mapping.
 
 Troubleshooting
 - Extract ALL files from `KPX.zip` into one folder before running
