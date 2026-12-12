@@ -16,7 +16,7 @@ KPX (Kingpin Extended) is a launcher that allows players to combine or omit feat
 - **GitHub Releases:** [Latest Release (`KPX.zip`)](https://github.com/the-boiler-room/kpx/releases/latest)
 - **More Info & Community:** [Full Guide on The Boiler Room](https://theboilerroom.party/#modding/kpx) · [Ragdoll Plugin (`the-boiler-room/Ragdoll`)](https://github.com/the-boiler-room/Ragdoll) · [Kingpin Players Discord](https://discord.gg/nEusQVDzck)
 
-All MH Community Patch features and fixes are built in—you only need a standard *Kingpin: Life of Crime* 1.21 install (Steam or GOG). Every KPX file uses its own name (`kingpin_kpx.exe`, `ref_kpx.dll`, `ragdoll.dll`, `gamex86_kpx.dll`, `kpx_launcher.exe`, and `main\kpx_config.cfg`), so your stock Kingpin files, configs, and existing mods stay untouched.
+All MH Community Patch features and fixes are built in—you only need a standard *Kingpin: Life of Crime* 1.21 install (Retail, Steam, or GOG). Every KPX file uses its own name (`kingpin_kpx.exe`, `ref_kpx.dll`, `ragdoll.dll`, `gamex86_kpx.dll`, `kpx_launcher.exe`, and `main\kpx_config.cfg`), so your stock Kingpin files, configs, and existing mods stay untouched.
 
 ## Quick Install
 
