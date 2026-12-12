@@ -16,14 +16,14 @@ Ragdoll Plugin (`v0.4.21`)
   elevators, `func_plat`, `func_door`, `func_rotating`, `func_explosive`).
 
 Option 1 - Drop right into your Kingpin folder (simplest)
-1. Unzip all files from `KPX.zip` straight into your existing Kingpin folder
+1. Unzip all files from `KPX-v0.4.21.zip` straight into your existing Kingpin folder
    (the folder that has your `main` subfolder). No files will be overwritten.
 2. Double-click `kpx_launcher.exe` (or `kingpin_kpx.exe` directly).
 3. In the game console (press `~`), connect to the server:
       connect SERVER_IP:31510
 
 Option 2 - Keep in its own separate folder
-1. Unzip `KPX.zip` into a brand-new empty folder (for example
+1. Unzip `KPX-v0.4.21.zip` into a brand-new empty folder (for example
    `C:\Games\KPX\`).
 2. Double-click `kpx_launcher.exe`.
 3. Click `Browse...` next to "Kingpin Folder" and pick your existing Kingpin
@@ -97,11 +97,11 @@ Visual, HUD, Voting & Gameplay Enhancements (`v0.4.21`)
   savegame compatibility on standard maps via reverse pointer mapping.
 
 Troubleshooting
-- Extract ALL files from `KPX.zip` into one folder before running
+- Extract ALL files from `KPX-v0.4.21.zip` into one folder before running
   `kpx_launcher.exe` (do not run it directly from inside the zip window,
   or `kingpin_kpx.exe` and `ref_kpx.dll` won't be found).
 - Windows Defender SmartScreen ("Windows protected your PC"): click
-  **More info** -> **Run anyway**, or right-click `KPX.zip` -> **Properties**
+  **More info** -> **Run anyway**, or right-click `KPX-v0.4.21.zip` -> **Properties**
   -> check **Unblock** before extracting.
 - Windows Defender Controlled Folder Access ("Unauthorized changes blocked"):
   extract KPX outside `Desktop`, `Documents`, and `Downloads` (for example

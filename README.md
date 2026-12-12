@@ -12,25 +12,25 @@ KPX (Kingpin Extended) is a launcher that allows players to combine or omit feat
 ## Download
 
 - **Quick Download & Guide:** [theboilerroom.party/kpx](https://theboilerroom.party/kpx)
-- **GitHub Releases:** [Latest Release (`KPX.zip`)](https://github.com/the-boiler-room/kpx/releases/latest)
+- **GitHub Releases:** [Latest Release (`KPX-v*.zip`)](https://github.com/the-boiler-room/kpx/releases/latest)
 - **More Info & Community:** [Full Guide on The Boiler Room](https://theboilerroom.party/#modding/kpx) · [Ragdoll Plugin (`the-boiler-room/Ragdoll`)](https://github.com/the-boiler-room/Ragdoll) · [Kingpin Players Discord](https://discord.gg/nEusQVDzck)
 
 All MH Community Patch features and fixes are built in—you only need a standard *Kingpin: Life of Crime* 1.21 install (Retail, Steam, or GOG). Every KPX file uses its own name (`kingpin_kpx.exe`, `ref_kpx.dll`, `ragdoll.dll`, `gamex86_kpx.dll`, `kpx_launcher.exe`, and `main\kpx_config.cfg`), so your stock Kingpin files, configs, and existing mods stay untouched.
 
 ## Quick Install
 
-1. **Extract all files from `KPX.zip` into one folder.**
+1. **Extract all files from `KPX-v<version>.zip` into one folder.**
    Unzip straight into your existing `Kingpin` folder (next to `main\`), or into its own folder like `C:\Games\KPX\`. Stock files and configs are never overwritten.
 2. **Open `kpx_launcher.exe`.**
    If you extracted into a separate folder, click **Browse…** and select your Kingpin install folder (the one with `kingpin.exe`).
 3. **Click `LAUNCH GAME`.**
    `Full KPX` is the default preset—it includes Community Patch features, ragdolls, and extended engine limits out of the box, and automatically falls back to standard mode when connecting to legacy servers, loading classic mods, or hosting standard maps. Future updates install directly from the launcher (verified with SHA-256 checksums).
 
-See [README-KPX.txt](README-KPX.txt) (also bundled inside `KPX.zip`) for additional console cvars and setup notes.
+See [README-KPX.txt](README-KPX.txt) (also bundled inside the release zip) for additional console cvars and setup notes.
 
 ## Troubleshooting (Windows Defender & Steam)
 
-- **SmartScreen warning ("Windows protected your PC"):** Click **More info → Run anyway**, or right-click `KPX.zip` → **Properties → Unblock** before extracting.
+- **SmartScreen warning ("Windows protected your PC"):** Click **More info → Run anyway**, or right-click the downloaded `KPX-v*.zip` → **Properties → Unblock** before extracting.
 - **Steam / `Program Files` & Defender quarantine:** Windows permissions and Defender Controlled Folder Access often block extracting or saving inside `C:\Program Files (x86)\...`, `Desktop`, `Documents`, or `Downloads`, and Defender may delete extracted files right after unzipping. Extract KPX to `C:\Games\KPX\` instead, point **Kingpin Folder** to your Steam Kingpin directory, and check Windows Security **Protection history** if files go missing.
 
 ## For Server Admins
@@ -57,5 +57,5 @@ Layering order:
 ## Build & Release Scripts
 
 - `scripts/sync-upstreams.ps1`: Ensures `upstream` remotes (`push = no_push`) across all 3 submodules, fetches upstream commits/tags, and prints ahead/behind counts.
-- `scripts/build-release.ps1`: Builds `ref_gl`, `engine`, `launcher`, `game_ragdoll`, and all validation tests from `deps/kingpin` plus `ragdoll.dll` and ragdoll tests from `deps/ragdoll`, executes the full offline test suite, packages `KPX.zip`, and prints byte length + SHA-256.
+- `scripts/build-release.ps1`: Builds `ref_gl`, `engine`, `launcher`, `game_ragdoll`, and all validation tests from `deps/kingpin` plus `ragdoll.dll` and ragdoll tests from `deps/ragdoll`, executes the full offline test suite, packages `KPX-v<version>.zip`, and prints byte length + SHA-256.
 - `scripts/publish-release.ps1`: Copies the release zip into `theboilerroom.party\downloads\kpx\`, writes `manifest.json`, and deploys cleanly to Cloudflare Pages (`theboilerroom`) or outputs Direct Upload instructions if Wrangler is not signed in.

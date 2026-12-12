@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Builds KPX client, renderer, launcher, and validation suite, runs offline tests, and packages KPX.zip.
+Builds KPX client, renderer, launcher, and validation suite, runs offline tests, and packages KPX-v<version>.zip.
 #>
 param(
     [string]$KingpinDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'deps\kingpin'),
@@ -152,7 +152,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $stageDir = Join-Path $OutDir 'KPX'
-$zipPath  = Join-Path $OutDir 'KPX.zip'
+$zipName  = "KPX-v$version.zip"
+$zipPath  = Join-Path $OutDir $zipName
 if (Test-Path $stageDir) { Remove-Item $stageDir -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
 

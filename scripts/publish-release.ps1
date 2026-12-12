@@ -4,7 +4,7 @@ Stages a KPX release package + manifest.json into theboilerroom.party and deploy
 #>
 param(
     [string]$SiteRoot = 'C:\Repos\theboilerroom.party',
-    [string]$ZipPath  = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\KPX.zip'),
+    [string]$ZipPath  = '',
     [string]$Version  = '',
     [string]$Released = (Get-Date -Format 'yyyy-MM-dd'),
     [string]$Notes    = 'KPX release build.',
@@ -26,6 +26,16 @@ if (-not $Version) {
     }
 }
 
+$zipName = "KPX-v$Version.zip"
+if (-not $ZipPath) {
+    $versionedZip = Join-Path $root "dist\$zipName"
+    if (Test-Path $versionedZip) {
+        $ZipPath = $versionedZip
+    } else {
+        $ZipPath = Join-Path $root 'dist\KPX.zip'
+    }
+}
+
 if (-not (Test-Path $ZipPath)) {
     Write-Error "Package zip not found: $ZipPath"
     exit 1
@@ -36,8 +46,11 @@ New-Item -ItemType Directory -Force -Path $kpxDir | Out-Null
 
 $legacyZip = Join-Path $kpxDir 'Kingpin-Joyeuse-Tester.zip'
 if (Test-Path $legacyZip) { Remove-Item $legacyZip -Force }
+$unversionedZip = Join-Path $kpxDir 'KPX.zip'
+if (Test-Path $unversionedZip) { Remove-Item $unversionedZip -Force }
+Get-ChildItem -Path $kpxDir -Filter 'KPX-v*.zip' -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne $zipName } | Remove-Item -Force
 
-$dstZip = Join-Path $kpxDir 'KPX.zip'
+$dstZip = Join-Path $kpxDir $zipName
 Copy-Item $ZipPath $dstZip -Force
 
 $bytes  = (Get-Item $dstZip).Length
@@ -47,7 +60,7 @@ $manifestObj = [ordered]@{
     version        = $Version
     released       = $Released
     notes          = $Notes
-    package_url    = 'https://theboilerroom.party/downloads/kpx/KPX.zip'
+    package_url    = "https://theboilerroom.party/downloads/kpx/$zipName"
     package_sha256 = $sha256
     package_bytes  = [int64]$bytes
 }

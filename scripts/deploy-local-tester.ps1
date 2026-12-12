@@ -3,11 +3,34 @@
 Installs/updates KPX tester files in a local Kingpin install from a tester zip without touching stock binaries or config files.
 #>
 param(
-    [string]$ZipPath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\KPX.zip'),
+    [string]$ZipPath = '',
     [string]$TargetDir = 'C:\Games\kingpin2'
 )
 
 $ErrorActionPreference = 'Stop'
+
+if (-not $ZipPath) {
+    $root = Split-Path -Parent $PSScriptRoot
+    $verHeaderPath = Join-Path $root 'deps\kingpin\src\engine\qcommon\kpx_version.h'
+    if (Test-Path -LiteralPath $verHeaderPath) {
+        $verHeader = Get-Content -LiteralPath $verHeaderPath -Raw
+        if ($verHeader -match '#define\s+KPX_VERSION_STR\s+"([^"]+)"') {
+            $candidate = Join-Path $root ("dist\KPX-v{0}.zip" -f $Matches[1])
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+                $ZipPath = $candidate
+            }
+        }
+    }
+    if (-not $ZipPath) {
+        $latest = Get-ChildItem -Path (Join-Path $root 'dist') -Filter 'KPX-v*.zip' -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($latest) {
+            $ZipPath = $latest.FullName
+        } else {
+            $ZipPath = Join-Path $root 'dist\KPX.zip'
+        }
+    }
+}
 
 if (-not (Test-Path -LiteralPath $ZipPath -PathType Leaf)) {
     Write-Error "Tester zip not found: $ZipPath"
