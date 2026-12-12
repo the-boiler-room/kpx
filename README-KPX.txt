@@ -1,4 +1,4 @@
-Kingpin KPX Client (v0.4.19) - Quick Setup
+Kingpin KPX Client (v0.4.20) - Quick Setup
 =======================================
 
 Nothing in here replaces any existing Kingpin or MH Patch files.
@@ -8,9 +8,9 @@ Kingpin install stays untouched (`main\gamex86.dll`, `main\config.cfg`, and
 custom mods are never modified; KPX imports `config.cfg` once on first run
 and saves its own settings in `main\kpx_config.cfg`).
 
-Ragdoll Plugin (`v0.4.19`)
+Ragdoll Plugin (`v0.4.20`)
 - `ragdoll.dll` is a modular client plugin loaded automatically from alongside
-  `kingpin_kpx.exe` (`Modern+` / `KPX` presets, or remove/rename
+  `kingpin_kpx.exe` (`Modern+` / `Full KPX` presets, or remove/rename
   `ragdoll.dll` to run without ragdolls cleanly).
 
 Option 1 - Drop right into your Kingpin folder (simplest)
@@ -28,10 +28,10 @@ Option 2 - Keep in its own separate folder
    folder (the folder that contains `main`). It remembers this folder.
 4. Click `LAUNCH GAME`, then join `SERVER_IP:31510`.
 
-Single-Player, KPX Preset & Custom Mods
+Single-Player, Full KPX Preset & Custom Mods
 - `gamex86_kpx.dll` sits alongside `kingpin_kpx.exe` and exports both
   standard v3 (`GetGameAPI`) and KPX v4 (`GetGameAPIEx`), so Vanilla, Modern,
-  Modern+, and KPX presets all work out of the box on Base Mod `main` with full
+  Modern+, and Full KPX presets all work out of the box on Base Mod `main` with full
   ragdolls, extended limits (16,384 edicts / 32-bit coordinates), and retail 1.21
   savegame compatibility without replacing `main\gamex86.dll`.
 - Non-KPX multiplayer/dedicated modes and custom `+set game <mod>` folders
