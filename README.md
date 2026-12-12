@@ -4,11 +4,10 @@
 
 KPX (Kingpin Extended) is a launcher that allows players to combine or omit features and mods. This includes the ability to use multiple mods at once and also comes with the new ragdoll & multiplayer dismemberment features. It also comes with an optional extended Kingpin exe that removes the limitations of the original game engine (map size, entity count, etc.)
 
-**Comes with 4 presets:**
+**Comes with 3 presets:**
 1. **Vanilla** — Stock Kingpin 1.21
-2. **Modern** — Kingpin 1.21 plus the community patch, like we've been using for years
-3. **Modern+** — Modern plus server-compatible enhancements like ragdoll *(default preset)*
-4. **Full KPX** — Extended Kingpin engine that removes engine limitations, but only works online with KPX servers
+2. **Patched** — Kingpin 1.21 plus the community patch, like we've been using for years
+3. **Full KPX** — Extended Kingpin engine that removes engine limitations and stays compatible with legacy servers and classic mods *(default preset)*
 
 ## Download
 
@@ -25,7 +24,7 @@ All MH Community Patch features and fixes are built in—you only need a standar
 2. **Open `kpx_launcher.exe`.**
    If you extracted into a separate folder, click **Browse…** and select your Kingpin install folder (the one with `kingpin.exe`).
 3. **Click `LAUNCH GAME`.**
-   `Modern+` is the recommended preset for normal use—it includes Community Patch features and ragdolls out of the box and works on legacy servers. The `Full KPX` preset unlocks extended limits for KPX servers and cannot connect to legacy servers. Future updates install directly from the launcher (verified with SHA-256 checksums).
+   `Full KPX` is the default preset—it includes Community Patch features, ragdolls, and extended engine limits out of the box, and automatically falls back to standard mode when connecting to legacy servers, loading classic mods, or hosting standard maps. Future updates install directly from the launcher (verified with SHA-256 checksums).
 
 See [README-KPX.txt](README-KPX.txt) (also bundled inside `KPX.zip`) for additional console cvars and setup notes.
 

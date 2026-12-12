@@ -10,7 +10,7 @@ and saves its own settings in `main\kpx_config.cfg`).
 
 Ragdoll Plugin (`v0.4.20`)
 - `ragdoll.dll` is a modular client plugin loaded automatically from alongside
-  `kingpin_kpx.exe` (`Modern+` / `Full KPX` presets, or remove/rename
+  `kingpin_kpx.exe` (`Patched` / `Full KPX` presets, or remove/rename
   `ragdoll.dll` to run without ragdolls cleanly).
 
 Option 1 - Drop right into your Kingpin folder (simplest)
@@ -30,12 +30,15 @@ Option 2 - Keep in its own separate folder
 
 Single-Player, Full KPX Preset & Custom Mods
 - `gamex86_kpx.dll` sits alongside `kingpin_kpx.exe` and exports both
-  standard v3 (`GetGameAPI`) and KPX v4 (`GetGameAPIEx`), so Vanilla, Modern,
-  Modern+, and Full KPX presets all work out of the box on Base Mod `main` with full
+  standard v3 (`GetGameAPI`) and KPX v4 (`GetGameAPIEx`), so Vanilla, Patched,
+  and Full KPX presets all work out of the box on Base Mod `main` with full
   ragdolls, extended limits (16,384 edicts / 32-bit coordinates), and retail 1.21
   savegame compatibility without replacing `main\gamex86.dll`.
-- Non-KPX multiplayer/dedicated modes and custom `+set game <mod>` folders
-  continue to load their own `gamex86.dll` automatically.
+- In Full KPX mode, the engine automatically switches per map between legacy
+  protocol 32 (for standard maps, so vanilla/Community Patch clients can join)
+  and KPX protocol (for QBSP/oversized maps, maps with `"kpx_only" "1"` in
+  `worldspawn`, or `sv_kpx_force 1`), and automatically falls back to standard
+  mode when connecting to legacy servers or running classic custom mods.
 
 What happens when you join
 - Any extra mods on the server download automatically into their own mod
