@@ -10,8 +10,8 @@ and saves its own settings in `main\kpx_config.cfg`).
 
 Ragdoll Plugin (`v0.4.20`)
 - `ragdoll.dll` is a modular client plugin loaded automatically from alongside
-  `kingpin_kpx.exe` (`Patched` / `Full KPX` presets, or remove/rename
-  `ragdoll.dll` to run without ragdolls cleanly).
+  `kingpin_kpx.exe` (`Full KPX` preset, or enable individually in the launcher;
+  remove/rename `ragdoll.dll` to run without ragdolls cleanly).
 
 Option 1 - Drop right into your Kingpin folder (simplest)
 1. Unzip all files from `KPX.zip` straight into your existing Kingpin folder
