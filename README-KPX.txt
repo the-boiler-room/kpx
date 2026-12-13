@@ -1,4 +1,4 @@
-Kingpin KPX Client (v0.4.21) - Quick Setup
+Kingpin KPX Client (v0.4.23) - Quick Setup
 =======================================
 
 Nothing in here replaces any existing Kingpin or MH Patch files.
@@ -8,7 +8,7 @@ Kingpin install stays untouched (`main\gamex86.dll`, `main\config.cfg`, and
 custom mods are never modified; KPX imports `config.cfg` once on first run
 and saves its own settings in `main\kpx_config.cfg`).
 
-Ragdoll Plugin (`v0.4.21`)
+Ragdoll Plugin (`v0.4.23`)
 - `ragdoll.dll` is a modular client plugin loaded automatically from alongside
   `kingpin_kpx.exe` (`Full KPX` preset, or enable individually in the launcher;
   remove/rename `ragdoll.dll` to run without ragdolls cleanly).
@@ -16,14 +16,14 @@ Ragdoll Plugin (`v0.4.21`)
   elevators, `func_plat`, `func_door`, `func_rotating`, `func_explosive`).
 
 Option 1 - Drop right into your Kingpin folder (simplest)
-1. Unzip all files from `KPX-v0.4.21.zip` straight into your existing Kingpin folder
+1. Unzip all files from `KPX-v0.4.23.zip` straight into your existing Kingpin folder
    (the folder that has your `main` subfolder). No files will be overwritten.
 2. Double-click `kpx_launcher.exe` (or `kingpin_kpx.exe` directly).
 3. In the game console (press `~`), connect to the server:
       connect SERVER_IP:31510
 
 Option 2 - Keep in its own separate folder
-1. Unzip `KPX-v0.4.21.zip` into a brand-new empty folder (for example
+1. Unzip `KPX-v0.4.23.zip` into a brand-new empty folder (for example
    `C:\Games\KPX\`).
 2. Double-click `kpx_launcher.exe`.
 3. Click `Browse...` next to "Kingpin Folder" and pick your existing Kingpin
@@ -80,7 +80,7 @@ Fast Huge-Map Loading & Chunked World Renderer (`v0.4.6+`)
   static `func_wall` / `SURF_ALPHA` VBO/EBO + 2D texture-array `glMultiDrawElements`
   rendering (`0` reverts to legacy world rendering for A/B comparison).
 
-Visual, HUD, Voting & Gameplay Enhancements (`v0.4.21`)
+Visual, HUD, Voting & Gameplay Enhancements (`v0.4.23`)
 - Smooth projected spotlight flashlight with real-time dynamic shadows, alpha/trans
   and brush-model illumination, and wide 76-degree incandescent beam (`cl_flashlight_smooth`,
   `r_flashlight_projected`, `r_flashlight_shadows`, `r_flashlight_fov`).
@@ -97,11 +97,11 @@ Visual, HUD, Voting & Gameplay Enhancements (`v0.4.21`)
   savegame compatibility on standard maps via reverse pointer mapping.
 
 Troubleshooting
-- Extract ALL files from `KPX-v0.4.21.zip` into one folder before running
+- Extract ALL files from `KPX-v0.4.23.zip` into one folder before running
   `kpx_launcher.exe` (do not run it directly from inside the zip window,
   or `kingpin_kpx.exe` and `ref_kpx.dll` won't be found).
 - Windows Defender SmartScreen ("Windows protected your PC"): click
-  **More info** -> **Run anyway**, or right-click `KPX-v0.4.21.zip` -> **Properties**
+  **More info** -> **Run anyway**, or right-click `KPX-v0.4.23.zip` -> **Properties**
   -> check **Unblock** before extracting.
 - Windows Defender Controlled Folder Access ("Unauthorized changes blocked"):
   extract KPX outside `Desktop`, `Documents`, and `Downloads` (for example
