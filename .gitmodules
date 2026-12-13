@@ -1,6 +1,6 @@
 [submodule "deps/kingpin"]
 	path = deps/kingpin
-	url = https://github.com/the-boiler-room/kingpin-recomp.git
+	url = https://github.com/the-boiler-room/Kingpin.git
 	branch = kpx
 [submodule "deps/kpded2"]
 	path = deps/kpded2

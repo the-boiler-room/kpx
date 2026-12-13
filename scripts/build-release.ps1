@@ -28,6 +28,8 @@ if ([string]::IsNullOrWhiteSpace($SdkDir) -and -not (Test-Path "$KingpinDir\buil
     }
 }
 $sdkArg = if (-not [string]::IsNullOrWhiteSpace($SdkDir)) { " `"SDKDIR=$SdkDir`"" } else { '' }
+$navLibPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'deps\monkey-mod\navlib\navlib.lib'
+$navArg = if (Test-Path $navLibPath) { " `"NAVLIB=$navLibPath`"" } else { '' }
 
 $verHeader = Get-Content "$KingpinDir\src\engine\qcommon\kpx_version.h" -Raw
 if ($verHeader -match '#define\s+KPX_VERSION_STR\s+"([^"]+)"') {
@@ -38,7 +40,7 @@ if ($verHeader -match '#define\s+KPX_VERSION_STR\s+"([^"]+)"') {
 }
 Write-Host "Building KPX v$version from $KingpinDir and Ragdoll from $RagdollDir..."
 
-cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest hudvotetest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg"
+cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest hudvotetest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg$navArg"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 cmd /c "`"$RagdollDir\build.cmd`" all"

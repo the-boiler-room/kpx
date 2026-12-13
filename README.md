@@ -40,18 +40,18 @@ See [README-KPX.txt](README-KPX.txt) (also bundled inside the release zip) for a
 
 ## Repository Architecture
 
-This repository coordinates the modular Ragdoll plugin alongside forked upstream components (`upstream` remotes are locked to `no_push`). Note that `deps/kingpin`, `deps/kpded2`, and `deps/monkey-mod` currently remain private while the engine fork is prepared on top of the public `kp-community/Kingpin` history:
+This repository coordinates the modular Ragdoll plugin alongside public KPX forks of upstream components (`upstream` remotes are locked to `no_push`):
 
 | Submodule | Repository | Visibility | Upstream (`no_push`) | Tracking Branch |
 | --- | --- | --- | --- | --- |
 | `deps/ragdoll` | [`the-boiler-room/Ragdoll`](https://github.com/the-boiler-room/Ragdoll) | Public | — | `main` |
-| `deps/kingpin` | `the-boiler-room/kingpin-recomp` | Private | `kp-community/Kingpin` | `kpx` |
-| `deps/kpded2` | `the-boiler-room/kpded2` | Private | `MonkeyHarris/kpded2` | `kpx` |
-| `deps/monkey-mod` | `the-boiler-room/monkey-mod` | Private | `MonkeyHarris/monkey-mod` | `kpx` |
+| `deps/kingpin` | [`the-boiler-room/Kingpin`](https://github.com/the-boiler-room/Kingpin) | Public | `kp-community/Kingpin` | `kpx` |
+| `deps/kpded2` | [`the-boiler-room/kpded2`](https://github.com/the-boiler-room/kpded2) | Public | `MonkeyHarris/kpded2` | `kpx` |
+| `deps/monkey-mod` | [`the-boiler-room/monkey-mod`](https://github.com/the-boiler-room/monkey-mod) | Public | `MonkeyHarris/monkey-mod` | `kpx` |
 
 Layering order:
 1. Upstream (`kp-community/Kingpin`, `MonkeyHarris/kpded2`, `MonkeyHarris/monkey-mod`)
-2. KPX layer (`the-boiler-room/kingpin-recomp` `kpx`, `the-boiler-room/kpded2` `kpx`, `the-boiler-room/monkey-mod` `kpx`)
+2. KPX layer (`the-boiler-room/Kingpin` `kpx`, `the-boiler-room/kpded2` `kpx`, `the-boiler-room/monkey-mod` `kpx`)
 3. Modular Ragdoll client plugin (`the-boiler-room/Ragdoll` `main` -> `ragdoll.dll`)
 
 ## Build & Release Scripts
