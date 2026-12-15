@@ -41,6 +41,9 @@ if (-not (Test-Path $ZipPath)) {
     exit 1
 }
 
+$linuxTarName = "KPX-v$Version-linux.tar.gz"
+$linuxTarSrc  = Join-Path $root "dist\$linuxTarName"
+
 $kpxDir = Join-Path $SiteRoot 'downloads\kpx'
 New-Item -ItemType Directory -Force -Path $kpxDir | Out-Null
 
@@ -49,6 +52,7 @@ if (Test-Path $legacyZip) { Remove-Item $legacyZip -Force }
 $unversionedZip = Join-Path $kpxDir 'KPX.zip'
 if (Test-Path $unversionedZip) { Remove-Item $unversionedZip -Force }
 Get-ChildItem -Path $kpxDir -Filter 'KPX-v*.zip' -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne $zipName } | Remove-Item -Force
+Get-ChildItem -Path $kpxDir -Filter 'KPX-v*-linux.tar.gz' -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne $linuxTarName } | Remove-Item -Force
 
 $dstZip = Join-Path $kpxDir $zipName
 Copy-Item $ZipPath $dstZip -Force
@@ -64,6 +68,18 @@ $manifestObj = [ordered]@{
     package_sha256 = $sha256
     package_bytes  = [int64]$bytes
 }
+
+if (Test-Path $linuxTarSrc) {
+    $dstLinux = Join-Path $kpxDir $linuxTarName
+    Copy-Item $linuxTarSrc $dstLinux -Force
+    $lBytes  = (Get-Item $dstLinux).Length
+    $lSha256 = (Get-FileHash $dstLinux -Algorithm SHA256).Hash.ToLower()
+    $manifestObj['linux_package_url']    = "https://theboilerroom.party/downloads/kpx/$linuxTarName"
+    $manifestObj['linux_package_sha256'] = $lSha256
+    $manifestObj['linux_package_bytes']  = [int64]$lBytes
+    Write-Host "Staged Linux KPX v$Version ($lBytes bytes, sha256=$lSha256) in $kpxDir"
+}
+
 $manifestJson = ($manifestObj | ConvertTo-Json -Depth 4) + "`n"
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText((Join-Path $kpxDir 'manifest.json'), $manifestJson, $utf8NoBom)
@@ -80,9 +96,13 @@ if (-not $SkipLocalDeploy -and $LocalDeployDir -and (Test-Path -LiteralPath $Loc
 $stage = Join-Path $env:TEMP ("boilerroom_stage_" + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force -Path "$stage\downloads\kpx" | Out-Null
 try {
-    foreach ($f in @('index.html', 'boilerroom_exterior.jpg', 'favicon.ico', 'kpr_muffled.ogg', 'muteicon.webp')) {
+    foreach ($f in @('index.html', 'boilerroom_exterior.jpg', 'favicon.ico', 'kpr_muffled.ogg', 'muteicon.webp', 'theboilerroom.png', '_redirects')) {
         $src = Join-Path $SiteRoot $f
         if (Test-Path $src) { Copy-Item $src (Join-Path $stage $f) -Force }
+    }
+    foreach ($d in @('kpx', 'modding')) {
+        $srcDir = Join-Path $SiteRoot $d
+        if (Test-Path $srcDir) { Copy-Item $srcDir (Join-Path $stage $d) -Recurse -Force }
     }
     if (Test-Path "$SiteRoot\downloads\kingpinpatch_v12.zip") {
         Copy-Item "$SiteRoot\downloads\kingpinpatch_v12.zip" "$stage\downloads\kingpinpatch_v12.zip" -Force

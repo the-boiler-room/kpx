@@ -40,7 +40,7 @@ if ($verHeader -match '#define\s+KPX_VERSION_STR\s+"([^"]+)"') {
 }
 Write-Host "Building KPX v$version from $KingpinDir and Ragdoll from $RagdollDir..."
 
-cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest hudvotetest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg$navArg"
+cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest hudvotetest balancetest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg$navArg"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 cmd /c "`"$RagdollDir\build.cmd`" all"
@@ -62,6 +62,7 @@ $tests = @(
     "$KingpinDir\build-opt\kpxnettest\kpxnet_test.exe",
     "$KingpinDir\build-opt\kpxvertest\kpxver_test.exe",
     "$KingpinDir\build-opt\hudvotetest\hudvote_test.exe",
+    "$KingpinDir\build-opt\balancetest\balance_test.exe",
     "$RagdollDir\build-opt\ragdoll_plugin_test.exe",
     "$RagdollDir\build-opt\ragdoll_mp_test.exe"
 )
@@ -187,3 +188,78 @@ Compress-Archive -Path "$stageDir\*" -DestinationPath $zipPath -CompressionLevel
 $zipBytes = (Get-Item $zipPath).Length
 $zipSha256 = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLower()
 Write-Host ("PACKAGE_READY version={0} bytes={1} sha256={2} path={3}" -f $version, $zipBytes, $zipSha256, $zipPath)
+
+# Build and package native Linux x86_64 KPX release archive (KPX-v<version>-linux.tar.gz)
+$linuxScript = Join-Path $KingpinDir 'src\launcher\build-linux.sh'
+if ((Test-Path $linuxScript) -and (Get-Command wsl -ErrorAction SilentlyContinue)) {
+    Write-Host "Building native Linux x86_64 launcher via WSL..."
+    $wslRoot = '/mnt/' + $KingpinDir.Substring(0, 1).ToLower() + $KingpinDir.Substring(2).Replace('\', '/')
+    wsl -d Ubuntu -- bash -lc "bash '$wslRoot/src/launcher/build-linux.sh' && python3 '$wslRoot/tools/validate/linux_launcher_test.py' '$wslRoot/build-linux/kpx_launcher'"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Linux launcher build or test failed"
+        exit $LASTEXITCODE
+    }
+
+    $linuxBin = Join-Path $KingpinDir 'build-linux\kpx_launcher'
+    $linuxIcon = Join-Path $KingpinDir 'src\launcher\kpx_launcher.png'
+    $linuxReadme = Join-Path (Split-Path -Parent $PSScriptRoot) 'README-KPX-Linux.txt'
+    $linuxTarName = "KPX-v$version-linux.tar.gz"
+    $linuxTarPath = Join-Path $OutDir $linuxTarName
+
+    $tarPy = @'
+import io, os, sys, tarfile
+from pathlib import Path
+
+out_tar = Path(sys.argv[1])
+stage = Path(sys.argv[2])
+linux_bin = Path(sys.argv[3])
+linux_icon = Path(sys.argv[4])
+linux_readme = Path(sys.argv[5])
+version = sys.argv[6]
+
+desktop = (
+    "[Desktop Entry]\n"
+    "Type=Application\n"
+    f"Name=KPX Launcher (v{version})\n"
+    "Comment=Kingpin Extended (KPX) Multi-Mod Launcher\n"
+    "Exec=sh -c '\"$(dirname \"$1\")/kpx_launcher\"' _ %k\n"
+    "Icon=kpx_launcher\n"
+    "Categories=Game;ActionGame;\n"
+    "Terminal=false\n"
+).encode("utf-8")
+
+if out_tar.exists():
+    out_tar.unlink()
+
+with tarfile.open(out_tar, "w:gz") as tf:
+    def add_file(src: Path, arcname: str, mode: int):
+        data = src.read_bytes()
+        ti = tarfile.TarInfo(arcname)
+        ti.size = len(data)
+        ti.mode = mode
+        ti.mtime = int(src.stat().st_mtime)
+        tf.addfile(ti, io.BytesIO(data))
+
+    add_file(linux_bin, "kpx_launcher", 0o755)
+    for fn in ("kingpin_kpx.exe", "ref_kpx.dll", "ragdoll.dll", "gamex86_kpx.dll", "README-KPX.txt"):
+        p = stage / fn
+        if p.is_file():
+            add_file(p, fn, 0o644)
+    if linux_readme.is_file():
+        add_file(linux_readme, "README-KPX-Linux.txt", 0o644)
+    if linux_icon.is_file():
+        add_file(linux_icon, "kpx_launcher.png", 0o644)
+    ti = tarfile.TarInfo("kpx_launcher.desktop")
+    ti.size = len(desktop)
+    ti.mode = 0o755
+    tf.addfile(ti, io.BytesIO(desktop))
+'@
+    $tarPy | python - $linuxTarPath $stageDir $linuxBin $linuxIcon $linuxReadme $version
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Failed packaging $linuxTarName"
+        exit $LASTEXITCODE
+    }
+    $ltBytes = (Get-Item $linuxTarPath).Length
+    $ltSha256 = (Get-FileHash $linuxTarPath -Algorithm SHA256).Hash.ToLower()
+    Write-Host ("LINUX_PACKAGE_READY version={0} bytes={1} sha256={2} path={3}" -f $version, $ltBytes, $ltSha256, $linuxTarPath)
+}

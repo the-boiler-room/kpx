@@ -1,4 +1,4 @@
-Kingpin KPX Client (v0.4.23) - Quick Setup
+Kingpin KPX Client (v0.4.25) - Quick Setup
 =======================================
 
 Nothing in here replaces any existing Kingpin or MH Patch files.
@@ -8,7 +8,7 @@ Kingpin install stays untouched (`main\gamex86.dll`, `main\config.cfg`, and
 custom mods are never modified; KPX imports `config.cfg` once on first run
 and saves its own settings in `main\kpx_config.cfg`).
 
-Ragdoll Plugin (`v0.4.23`)
+Ragdoll Plugin (`v0.4.25`)
 - `ragdoll.dll` is a modular client plugin loaded automatically from alongside
   `kingpin_kpx.exe` (`Full KPX` preset, or enable individually in the launcher;
   remove/rename `ragdoll.dll` to run without ragdolls cleanly).
@@ -16,14 +16,14 @@ Ragdoll Plugin (`v0.4.23`)
   elevators, `func_plat`, `func_door`, `func_rotating`, `func_explosive`).
 
 Option 1 - Drop right into your Kingpin folder (simplest)
-1. Unzip all files from `KPX-v0.4.23.zip` straight into your existing Kingpin folder
+1. Unzip all files from `KPX-v0.4.25.zip` straight into your existing Kingpin folder
    (the folder that has your `main` subfolder). No files will be overwritten.
 2. Double-click `kpx_launcher.exe` (or `kingpin_kpx.exe` directly).
 3. In the game console (press `~`), connect to the server:
       connect SERVER_IP:31510
 
 Option 2 - Keep in its own separate folder
-1. Unzip `KPX-v0.4.23.zip` into a brand-new empty folder (for example
+1. Unzip `KPX-v0.4.25.zip` into a brand-new empty folder (for example
    `C:\Games\KPX\`).
 2. Double-click `kpx_launcher.exe`.
 3. Click `Browse...` next to "Kingpin Folder" and pick your existing Kingpin
@@ -80,28 +80,38 @@ Fast Huge-Map Loading & Chunked World Renderer (`v0.4.6+`)
   static `func_wall` / `SURF_ALPHA` VBO/EBO + 2D texture-array `glMultiDrawElements`
   rendering (`0` reverts to legacy world rendering for A/B comparison).
 
-Visual, HUD, Voting & Gameplay Enhancements (`v0.4.23`)
+Visual, HUD, Voting & Gameplay Enhancements (`v0.4.25`)
 - Smooth projected spotlight flashlight with real-time dynamic shadows, alpha/trans
-  and brush-model illumination, and wide 76-degree incandescent beam (`cl_flashlight_smooth`,
-  `r_flashlight_projected`, `r_flashlight_shadows`, `r_flashlight_fov`).
+  and brush-model illumination, 1st-person Maglite viewmodel with raise/lower
+  animation, synchronized 1st/3rd-person movement bounce, and matching volumetric
+  beam cone (`cl_flashlight_smooth`, `r_flashlight_projected`, `r_flashlight_shadows`,
+  `r_flashlight_fov`, `r_flashlight_cone`).
 - Directional hurt indicator (`cl_hurt_indicator`), pinned personal kill/death pills
   (`cl_kill_highlight`), matching multiplayer first-person hands (`cl_mp_hands`),
-  3rd-person upper-body reload animations (`cl_reload_anim`), and reload/ready cancel
-  (`g_weapon_cancel`).
-- On-demand F4 voting menu + slide-in F1/F2/F3 vote HUD + legacy console voting
-  (`votemap`, `voteserver`, `yes`/`no`), including vote-to-move-server across public servers.
+  3rd-person upper-body reload animations (`cl_reload_anim`), and universal reload/ready
+  cancel (`g_weapon_cancel` / `sv_reload_cancel`).
+- Non-sticky ladders (`sv_easy_ladders`), silent slow-open doors while holding
+  `+activate` (`sv_stealth_doors`), pull-open rotating doors (`+activate` + back,
+  `sv_pull_doors`), between-round historical + last-round skill team auto-balancing
+  (`sv_auto_balance`), and Crash tactical kick (`crash_kick`, `bind <key> "+kick"`),
+  enlarged Crash vector radar, and smooth outer teammate silhouette outlines.
+- Noir/brass F4 voting menu (with server-setting voting & Bot Debug menu) + slide-in
+  F1/F2/F3 vote HUD + OS-speed confined UI cursor + legacy console voting (`votemap`,
+  `voteserver`, `yes`/`no`), plus automatic demo recording (`sv_autorecord`/`cl_autorecord`)
+  and multi-map demo controls.
 - Modern multiplayer map entity parity (`dm_lightramp`, `dm_cast_bum`, `dm_jumppad_lock`
   for `trigger_push` spawnflag 2, `dm_props`, `dm_modern_entities`, plus `dm_cast` in Full KPX).
-- One-time launcher profile migration (`schema=2`) upgrades older saved profiles cleanly
+- One-time launcher profile migration (`schema=3`) upgrades older saved profiles cleanly
   to `Full KPX` while preserving game folder, mod stacks, and extra args; retail 1999
-  savegame compatibility on standard maps via reverse pointer mapping.
+  savegame compatibility on standard maps via reverse pointer mapping; dedicated
+  `main\kpx_config.cfg` isolation keeps vanilla Kingpin configs completely untouched.
 
 Troubleshooting
-- Extract ALL files from `KPX-v0.4.23.zip` into one folder before running
+- Extract ALL files from `KPX-v0.4.25.zip` into one folder before running
   `kpx_launcher.exe` (do not run it directly from inside the zip window,
   or `kingpin_kpx.exe` and `ref_kpx.dll` won't be found).
 - Windows Defender SmartScreen ("Windows protected your PC"): click
-  **More info** -> **Run anyway**, or right-click `KPX-v0.4.23.zip` -> **Properties**
+  **More info** -> **Run anyway**, or right-click `KPX-v0.4.25.zip` -> **Properties**
   -> check **Unblock** before extracting.
 - Windows Defender Controlled Folder Access ("Unauthorized changes blocked"):
   extract KPX outside `Desktop`, `Documents`, and `Downloads` (for example
