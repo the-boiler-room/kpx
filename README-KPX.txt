@@ -3,10 +3,10 @@ Kingpin KPX Client (v0.4.25) - Quick Setup
 
 Nothing in here replaces any existing Kingpin or MH Patch files.
 Every filename is separate (`kingpin_kpx.exe`, `ref_kpx.dll`,
-`ragdoll.dll`, `gamex86_kpx.dll`, `kpx_launcher.exe`), so your normal
-Kingpin install stays untouched (`main\gamex86.dll`, `main\config.cfg`, and
-custom mods are never modified; KPX imports `config.cfg` once on first run
-and saves its own settings in `main\kpx_config.cfg`).
+`ragdoll.dll`, `gamex86_kpx.dll`, `kpx_crash_hypov8.pak`, `kpx_launcher.exe`), so your normal
+Kingpin install stays untouched (`main\gamex86.dll`, `main\config.cfg`,
+`crash\pak1.pak`, and custom mods are never modified; KPX imports `config.cfg`
+once on first run and saves its own settings in `main\kpx_config.cfg`).
 
 Ragdoll Plugin (`v0.4.25`)
 - `ragdoll.dll` is a modular client plugin loaded automatically from alongside
@@ -92,9 +92,17 @@ Visual, HUD, Voting & Gameplay Enhancements (`v0.4.25`)
   cancel (`g_weapon_cancel` / `sv_reload_cancel`).
 - Non-sticky ladders (`sv_easy_ladders`), silent slow-open doors while holding
   `+activate` (`sv_stealth_doors`), pull-open rotating doors (`+activate` + back,
-  `sv_pull_doors`), between-round historical + last-round skill team auto-balancing
-  (`sv_auto_balance`), and Crash tactical kick (`crash_kick`, `bind <key> "+kick"`),
-  enlarged Crash vector radar, and smooth outer teammate silhouette outlines.
+  `sv_pull_doors`), and between-round/per-map skill team auto-balancing
+  (`sv_auto_balance`: `0` Off, `1` Per Map [default], `2` Per Round).
+- Crash 0.6d & hypov8 Remastered Weapons Pack (`cl_crash_hypov8_weapons`, default ON
+  in Full KPX; credit: `hypov8`): mounts `kpx_crash_hypov8.pak` cleanly on Crash 0.6d
+  servers without modifying stock `crash\pak1.pak`, automatically adapting to legacy
+  Crash 0.6 servers, plus full Crash 0.6d server integration and tactical kick (`crash_kick`,
+  `bind <key> "+kick"`), enlarged Crash vector radar, and smooth teammate silhouette outlines.
+- De-wobbled HD player model (`players_v3_reposition+smoothed+de-wobble` by FREDZ)
+  dynamic runtime compatibility in `ragdoll.dll` (stock player models remain default).
+- Team-colored player names in teamplay death messages (`cl_kill_teamcolor`, excluding
+  messages involving you) and GUI-scaled center-screen/voting/system HUD notices.
 - Noir/brass F4 voting menu (with server-setting voting & Bot Debug menu) + slide-in
   F1/F2/F3 vote HUD + OS-speed confined UI cursor + legacy console voting (`votemap`,
   `voteserver`, `yes`/`no`), plus automatic demo recording (`sv_autorecord`/`cl_autorecord`)

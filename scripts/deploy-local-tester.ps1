@@ -49,6 +49,10 @@ $allowedFiles = @(
     'ragdoll.dll',
     'kpx_launcher.exe',
     'gamex86_kpx.dll',
+    'kpx_crash_hypov8.pak',
+    'kpx_crash_arms.pak',
+    'kpx_crash_stock_arms.pak',
+    'kpx_crash_gman.pak',
     'README-KPX.txt'
 )
 

@@ -170,6 +170,14 @@ if (Test-Path $gamex86) {
     Copy-Item $gamex86 "$stageDir\gamex86_kpx.dll" -Force
 }
 
+$crashAssetsDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'deps\crash\build-kpx\crash_kpx_assets'
+foreach ($pakName in @('kpx_crash_hypov8.pak', 'kpx_crash_arms.pak', 'kpx_crash_stock_arms.pak', 'kpx_crash_gman.pak')) {
+    $pakSrc = Join-Path $crashAssetsDir $pakName
+    if (Test-Path $pakSrc) {
+        Copy-Item $pakSrc "$stageDir\$pakName" -Force
+    }
+}
+
 $readme = Join-Path (Split-Path -Parent $PSScriptRoot) 'README-KPX.txt'
 if (Test-Path $readme) {
     Copy-Item $readme "$stageDir\README-KPX.txt" -Force
@@ -241,7 +249,7 @@ with tarfile.open(out_tar, "w:gz") as tf:
         tf.addfile(ti, io.BytesIO(data))
 
     add_file(linux_bin, "kpx_launcher", 0o755)
-    for fn in ("kingpin_kpx.exe", "ref_kpx.dll", "ragdoll.dll", "gamex86_kpx.dll", "README-KPX.txt"):
+    for fn in ("kingpin_kpx.exe", "ref_kpx.dll", "ragdoll.dll", "gamex86_kpx.dll", "kpx_crash_hypov8.pak", "kpx_crash_arms.pak", "kpx_crash_stock_arms.pak", "kpx_crash_gman.pak", "README-KPX.txt"):
         p = stage / fn
         if p.is_file():
             add_file(p, fn, 0o644)

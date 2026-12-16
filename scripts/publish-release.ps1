@@ -9,6 +9,7 @@ param(
     [string]$Released = (Get-Date -Format 'yyyy-MM-dd'),
     [string]$Notes    = 'KPX release build.',
     [string]$LocalDeployDir = 'C:\Games\kingpin2',
+    [switch]$Beta,
     [switch]$SkipLocalDeploy,
     [switch]$Deploy
 )
@@ -26,13 +27,17 @@ if (-not $Version) {
     }
 }
 
-$zipName = "KPX-v$Version.zip"
+$zipName = if ($Beta) { "KPX-beta-v$Version.zip" } else { "KPX-v$Version.zip" }
 if (-not $ZipPath) {
-    $versionedZip = Join-Path $root "dist\$zipName"
-    if (Test-Path $versionedZip) {
-        $ZipPath = $versionedZip
+    if ($Beta -and (Test-Path (Join-Path $root 'dist\KPX-test-win.zip'))) {
+        $ZipPath = Join-Path $root 'dist\KPX-test-win.zip'
     } else {
-        $ZipPath = Join-Path $root 'dist\KPX.zip'
+        $versionedZip = Join-Path $root "dist\$zipName"
+        if (Test-Path $versionedZip) {
+            $ZipPath = $versionedZip
+        } else {
+            $ZipPath = Join-Path $root 'dist\KPX.zip'
+        }
     }
 }
 
@@ -41,18 +46,23 @@ if (-not (Test-Path $ZipPath)) {
     exit 1
 }
 
-$linuxTarName = "KPX-v$Version-linux.tar.gz"
+$linuxTarName = if ($Beta) { "KPX-beta-v$Version-linux.tar.gz" } else { "KPX-v$Version-linux.tar.gz" }
 $linuxTarSrc  = Join-Path $root "dist\$linuxTarName"
 
 $kpxDir = Join-Path $SiteRoot 'downloads\kpx'
 New-Item -ItemType Directory -Force -Path $kpxDir | Out-Null
 
-$legacyZip = Join-Path $kpxDir 'Kingpin-Joyeuse-Tester.zip'
-if (Test-Path $legacyZip) { Remove-Item $legacyZip -Force }
-$unversionedZip = Join-Path $kpxDir 'KPX.zip'
-if (Test-Path $unversionedZip) { Remove-Item $unversionedZip -Force }
-Get-ChildItem -Path $kpxDir -Filter 'KPX-v*.zip' -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne $zipName } | Remove-Item -Force
-Get-ChildItem -Path $kpxDir -Filter 'KPX-v*-linux.tar.gz' -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne $linuxTarName } | Remove-Item -Force
+if ($Beta) {
+    Get-ChildItem -Path $kpxDir -Filter 'KPX-beta-*.zip' -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne $zipName } | Remove-Item -Force
+    Get-ChildItem -Path $kpxDir -Filter 'KPX-beta-*-linux.tar.gz' -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne $linuxTarName } | Remove-Item -Force
+} else {
+    $legacyZip = Join-Path $kpxDir 'Kingpin-Joyeuse-Tester.zip'
+    if (Test-Path $legacyZip) { Remove-Item $legacyZip -Force }
+    $unversionedZip = Join-Path $kpxDir 'KPX.zip'
+    if (Test-Path $unversionedZip) { Remove-Item $unversionedZip -Force }
+    Get-ChildItem -Path $kpxDir -Filter 'KPX-v*.zip' -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne $zipName } | Remove-Item -Force
+    Get-ChildItem -Path $kpxDir -Filter 'KPX-v*-linux.tar.gz' -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne $linuxTarName } | Remove-Item -Force
+}
 
 $dstZip = Join-Path $kpxDir $zipName
 Copy-Item $ZipPath $dstZip -Force
@@ -62,6 +72,7 @@ $sha256 = (Get-FileHash $dstZip -Algorithm SHA256).Hash.ToLower()
 
 $manifestObj = [ordered]@{
     version        = $Version
+    channel        = if ($Beta) { 'beta' } else { 'stable' }
     released       = $Released
     notes          = $Notes
     package_url    = "https://theboilerroom.party/downloads/kpx/$zipName"
@@ -77,14 +88,15 @@ if (Test-Path $linuxTarSrc) {
     $manifestObj['linux_package_url']    = "https://theboilerroom.party/downloads/kpx/$linuxTarName"
     $manifestObj['linux_package_sha256'] = $lSha256
     $manifestObj['linux_package_bytes']  = [int64]$lBytes
-    Write-Host "Staged Linux KPX v$Version ($lBytes bytes, sha256=$lSha256) in $kpxDir"
+    Write-Host "Staged Linux KPX $(if ($Beta) { 'Beta ' } else { '' })v$Version ($lBytes bytes, sha256=$lSha256) in $kpxDir"
 }
 
+$manifestName = if ($Beta) { 'manifest-beta.json' } else { 'manifest.json' }
 $manifestJson = ($manifestObj | ConvertTo-Json -Depth 4) + "`n"
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText((Join-Path $kpxDir 'manifest.json'), $manifestJson, $utf8NoBom)
+[System.IO.File]::WriteAllText((Join-Path $kpxDir $manifestName), $manifestJson, $utf8NoBom)
 
-Write-Host "Staged KPX v$Version ($bytes bytes, sha256=$sha256) in $kpxDir"
+Write-Host "Staged KPX $(if ($Beta) { 'Beta ' } else { '' })v$Version ($bytes bytes, sha256=$sha256) -> $manifestName in $kpxDir"
 
 if (-not $SkipLocalDeploy -and $LocalDeployDir -and (Test-Path -LiteralPath $LocalDeployDir -PathType Container)) {
     & (Join-Path $PSScriptRoot 'deploy-local-tester.ps1') -ZipPath $ZipPath -TargetDir $LocalDeployDir
