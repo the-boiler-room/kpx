@@ -40,7 +40,7 @@ if ($verHeader -match '#define\s+KPX_VERSION_STR\s+"([^"]+)"') {
 }
 Write-Host "Building KPX v$version from $KingpinDir and Ragdoll from $RagdollDir..."
 
-cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest sndfxtest kpxmenutest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest hudvotetest balancetest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg$navArg"
+cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest sndfxtest kpxmenutest painskintest modbindstest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest hudvotetest balancetest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg$navArg"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 cmd /c "`"$RagdollDir\build.cmd`" all"
@@ -54,6 +54,8 @@ $tests = @(
     "$KingpinDir\build-opt\sndsettest\sndset_test.exe",
     "$KingpinDir\build-opt\sndfxtest\sndfx_test.exe",
     "$KingpinDir\build-opt\kpxmenutest\kpxmenu_test.exe",
+    "$KingpinDir\build-opt\painskintest\painskin_test.exe",
+    "$KingpinDir\build-opt\modbindstest\modbinds_test.exe",
     "$KingpinDir\build-opt\casingtest\casing_test.exe",
     "$KingpinDir\build-opt\srvlisttest\srvlist_test.exe",
     "$KingpinDir\build-opt\dlschedtest\dlsched_test.exe",
