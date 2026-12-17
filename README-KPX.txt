@@ -3,7 +3,8 @@ Kingpin KPX Client (v0.4.25) - Quick Setup
 
 Nothing in here replaces any existing Kingpin or MH Patch files.
 Every filename is separate (`kingpin_kpx.exe`, `ref_kpx.dll`,
-`ragdoll.dll`, `gamex86_kpx.dll`, `kpx_crash_hypov8.pak`, `kpx_launcher.exe`), so your normal
+`ragdoll.dll`, `gamex86_kpx.dll`, `kpx_crash_stock_arms.pak`, `kpx_crash_gman.pak`,
+`kpx_launcher.exe`), so your normal
 Kingpin install stays untouched (`main\gamex86.dll`, `main\config.cfg`,
 `crash\pak1.pak`, and custom mods are never modified; KPX imports `config.cfg`
 once on first run and saves its own settings in `main\kpx_config.cfg`).
@@ -94,11 +95,14 @@ Visual, HUD, Voting & Gameplay Enhancements (`v0.4.25`)
   `+activate` (`sv_stealth_doors`), pull-open rotating doors (`+activate` + back,
   `sv_pull_doors`), and between-round/per-map skill team auto-balancing
   (`sv_auto_balance`: `0` Off, `1` Per Map [default], `2` Per Round).
-- Crash 0.6d & hypov8 Remastered Weapons Pack (`cl_crash_hypov8_weapons`, default ON
-  in Full KPX; credit: `hypov8`): mounts `kpx_crash_hypov8.pak` cleanly on Crash 0.6d
-  servers without modifying stock `crash\pak1.pak`, automatically adapting to legacy
-  Crash 0.6 servers, plus full Crash 0.6d server integration and tactical kick (`crash_kick`,
-  `bind <key> "+kick"`), enlarged Crash vector radar, and smooth teammate silhouette outlines.
+- Crash gameplay & client enhancements: player-model & team/VIP first-person view arms
+  (`cl_crash_team_arms`, `kpx_crash_stock_arms.pak`, default ON in Full KPX; credit: `Joyeuse`),
+  optional purely client-side HD G-Man VIP model (`cl_crash_gman_vip`, `kpx_crash_gman.pak`,
+  default OFF even in Full KPX; credit: `hypov8`), key-number weapon cycling (`crash_weap_order`),
+  3-second pre-round spawn hold with live weapon swaps (`crash_round_hold`), tactical kick
+  (`crash_kick`, `bind <key> "+kick"`), enlarged Crash vector radar (`cl_crash_radar`),
+  optical sniper scope (`cl_crash_scope`), and smooth teammate silhouette outlines
+  (`crash_team_outline`) — without modifying stock `crash\pak1.pak`.
 - De-wobbled HD player model (`players_v3_reposition+smoothed+de-wobble` by FREDZ)
   dynamic runtime compatibility in `ragdoll.dll` (stock player models remain default).
 - Team-colored player names in teamplay death messages (`cl_kill_teamcolor`, excluding

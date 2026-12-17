@@ -40,7 +40,7 @@ if ($verHeader -match '#define\s+KPX_VERSION_STR\s+"([^"]+)"') {
 }
 Write-Host "Building KPX v$version from $KingpinDir and Ragdoll from $RagdollDir..."
 
-cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest hudvotetest balancetest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg$navArg"
+cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest sndfxtest kpxmenutest casingtest srvlisttest dlschedtest xdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest hudvotetest balancetest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg$navArg"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 cmd /c "`"$RagdollDir\build.cmd`" all"
@@ -52,6 +52,8 @@ $tests = @(
     "$KingpinDir\build-opt\logtest\kplog_test.exe",
     "$KingpinDir\build-opt\crashtest\crash_test.exe",
     "$KingpinDir\build-opt\sndsettest\sndset_test.exe",
+    "$KingpinDir\build-opt\sndfxtest\sndfx_test.exe",
+    "$KingpinDir\build-opt\kpxmenutest\kpxmenu_test.exe",
     "$KingpinDir\build-opt\casingtest\casing_test.exe",
     "$KingpinDir\build-opt\srvlisttest\srvlist_test.exe",
     "$KingpinDir\build-opt\dlschedtest\dlsched_test.exe",
@@ -171,7 +173,7 @@ if (Test-Path $gamex86) {
 }
 
 $crashAssetsDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'deps\crash\build-kpx\crash_kpx_assets'
-foreach ($pakName in @('kpx_crash_hypov8.pak', 'kpx_crash_arms.pak', 'kpx_crash_stock_arms.pak', 'kpx_crash_gman.pak')) {
+foreach ($pakName in @('kpx_crash_stock_arms.pak', 'kpx_crash_gman.pak')) {
     $pakSrc = Join-Path $crashAssetsDir $pakName
     if (Test-Path $pakSrc) {
         Copy-Item $pakSrc "$stageDir\$pakName" -Force
@@ -249,7 +251,7 @@ with tarfile.open(out_tar, "w:gz") as tf:
         tf.addfile(ti, io.BytesIO(data))
 
     add_file(linux_bin, "kpx_launcher", 0o755)
-    for fn in ("kingpin_kpx.exe", "ref_kpx.dll", "ragdoll.dll", "gamex86_kpx.dll", "kpx_crash_hypov8.pak", "kpx_crash_arms.pak", "kpx_crash_stock_arms.pak", "kpx_crash_gman.pak", "README-KPX.txt"):
+    for fn in ("kingpin_kpx.exe", "ref_kpx.dll", "ragdoll.dll", "gamex86_kpx.dll", "kpx_crash_stock_arms.pak", "kpx_crash_gman.pak", "README-KPX.txt"):
         p = stage / fn
         if p.is_file():
             add_file(p, fn, 0o644)
