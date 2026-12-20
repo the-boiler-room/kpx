@@ -112,9 +112,12 @@ try {
         $src = Join-Path $SiteRoot $f
         if (Test-Path $src) { Copy-Item $src (Join-Path $stage $f) -Force }
     }
-    foreach ($d in @('kpx', 'modding')) {
+    foreach ($d in @('kpx', 'modding', 'tools')) {
         $srcDir = Join-Path $SiteRoot $d
         if (Test-Path $srcDir) { Copy-Item $srcDir (Join-Path $stage $d) -Recurse -Force }
+    }
+    if (Test-Path "$SiteRoot\downloads\kingpin") {
+        Copy-Item "$SiteRoot\downloads\kingpin" "$stage\downloads\kingpin" -Recurse -Force
     }
     if (Test-Path "$SiteRoot\downloads\kingpinpatch_v12.zip") {
         Copy-Item "$SiteRoot\downloads\kingpinpatch_v12.zip" "$stage\downloads\kingpinpatch_v12.zip" -Force
