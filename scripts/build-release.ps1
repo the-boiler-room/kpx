@@ -194,10 +194,16 @@ if (Test-Path $readme) {
 }
 
 Write-Host "Verifying staged ragdoll.dll against ABI..."
-& "$RagdollDir\build-opt\ragdoll_plugin_test.exe" "$stageDir\ragdoll.dll"
-if ($LASTEXITCODE -ne 0) {
+Push-Location $RagdollDir
+try {
+    & "$RagdollDir\build-opt\ragdoll_plugin_test.exe" "$stageDir\ragdoll.dll"
+    $stagedRagdollRc = $LASTEXITCODE
+} finally {
+    Pop-Location
+}
+if ($stagedRagdollRc -ne 0) {
     Write-Error "Staged ragdoll.dll verification failed"
-    exit $LASTEXITCODE
+    exit $stagedRagdollRc
 }
 
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
