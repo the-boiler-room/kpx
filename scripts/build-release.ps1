@@ -40,7 +40,7 @@ if ($verHeader -match '#define\s+KPX_VERSION_STR\s+"([^"]+)"') {
 }
 Write-Host "Building KPX v$version from $KingpinDir and Ragdoll from $RagdollDir..."
 
-cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest sndfxtest kpxmenutest painskintest modbindstest modswitchtest entcolortest vrtest phystest wnormtest casingtest srvlisttest dlschedtest xdltest httpdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest hudvotetest balancetest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg$navArg"
+cmd /c "`"$KingpinDir\build-opt.cmd`" ref_gl engine launcher game_ragdoll timescaletest animtest logtest crashtest sndsettest sndfxtest kpxmenutest painskintest modbindstest modswitchtest entcolortest vrtest phystest wnormtest bspxtest casingtest srvlisttest dlschedtest xdltest httpdltest retailsavetest feattest qbsptest kpxnettest kpxvertest updatertest hudvotetest balancetest `"RAGDOLL_DIR=$RagdollDir`"$sdkArg$navArg"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 cmd /c "`"$RagdollDir\build.cmd`" all"
@@ -61,6 +61,7 @@ $tests = @(
     "$KingpinDir\build-opt\vrtest\vr_test.exe",
     "$KingpinDir\build-opt\phystest\phys_test.exe",
     "$KingpinDir\build-opt\wnormtest\wnorm_test.exe",
+    "$KingpinDir\build-opt\bspxtest\bspx_test.exe",
     "$KingpinDir\build-opt\casingtest\casing_test.exe",
     "$KingpinDir\build-opt\srvlisttest\srvlist_test.exe",
     "$KingpinDir\build-opt\dlschedtest\dlsched_test.exe",
@@ -94,7 +95,7 @@ foreach ($t in $tests) {
 
 Write-Host "Running updater_test.exe against mock HTTP manifest..."
 $updaterExe = "$KingpinDir\build-opt\updatertest\updater_test.exe"
-$vParts = $version.Split('.')
+$vParts = ($version -split '-')[0].Split('.')
 $nextVer = "{0}.{1}.{2}" -f $vParts[0], $vParts[1], ([int]$vParts[2] + 1)
 $mockPy = @"
 import http.server, io, json, hashlib, subprocess, sys, threading, zipfile
